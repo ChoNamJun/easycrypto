@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+<defs>
+<radialGradient id="t" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".55" stop-color="#d0321e"/><stop offset="1" stop-color="#6a1208"/></radialGradient>
+<radialGradient id="glow"><stop offset=".6" stop-color="#ff5a3e" stop-opacity="0"/><stop offset="1" stop-color="#ff5a3e" stop-opacity=".45"/></radialGradient>
+</defs>
+<circle cx="20" cy="20" r="19.5" fill="url(#glow)"/>
+<circle cx="20" cy="20" r="15" fill="url(#t)" stroke="#2a0804" stroke-width="2"/>
+<circle cx="20" cy="20" r="11" fill="none" stroke="#7a1a0c" stroke-width="2"/>
+<path d="M20 11.5l8 14h-16z" fill="#f2a516" stroke="#2a0804" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M20 16v5" stroke="#2a0804" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="23.3" r="1.1" fill="#2a0804"/>
+<circle cx="27" cy="13" r="2.2" fill="#4a4d42" stroke="#2a0804" stroke-width="1"/>
+<path d="M9 15a12 12 0 0 1 7-6" stroke="#ffd2c4" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/>
+</svg>
