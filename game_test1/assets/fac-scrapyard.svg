@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="130" viewBox="0 0 170 130">
+<defs>
+<linearGradient id="crane" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#c47f0a"/></linearGradient>
+<linearGradient id="rust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b86a3e"/><stop offset="1" stop-color="#5a2f1c"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d8cc"/><stop offset=".5" stop-color="#8a8f86"/><stop offset="1" stop-color="#3f423a"/></linearGradient>
+<linearGradient id="box" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d8e52"/><stop offset="1" stop-color="#3e4a26"/></linearGradient>
+<radialGradient id="spark"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="85" cy="121" rx="80" ry="9" fill="#000" opacity=".45"/>
+<rect x="112" y="16" width="10" height="100" fill="url(#crane)" stroke="#14170f" stroke-width="2"/>
+<path d="M112 26l10 10M122 36l-10 10M112 46l10 10M122 56l-10 10M112 66l10 10M122 76l-10 10M112 86l10 10M122 96l-10 10" stroke="#8a5207" stroke-width="1.6"/>
+<path d="M117 18L40 30l2 6 75-10z" fill="url(#crane)" stroke="#14170f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M108 21l-6 9M96 23l-6 9M84 25l-6 9M72 27l-6 8M60 29l-6 8" stroke="#8a5207" stroke-width="1.5"/>
+<path d="M117 18l26 12-4 4-24-10z" fill="#c47f0a" stroke="#14170f" stroke-width="2" stroke-linejoin="round"/>
+<rect x="136" y="30" width="16" height="14" fill="url(#steel)" stroke="#14170f" stroke-width="2"/>
+<rect x="106" y="62" width="22" height="18" rx="2" fill="url(#box)" stroke="#14170f" stroke-width="2"/>
+<rect x="109" y="65" width="16" height="7" fill="#9ff0ff" stroke="#14170f" stroke-width="1.5"/><path d="M110 66l5 5" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+<path d="M48 34v20" stroke="#14170f" stroke-width="2"/>
+<ellipse cx="48" cy="58" rx="14" ry="5" fill="url(#steel)" stroke="#14170f" stroke-width="2"/>
+<path d="M34 58v4a14 5 0 0 0 28 0v-4" fill="#5a5e52" stroke="#14170f" stroke-width="2"/>
+<path d="M6 116l10-24 14-8 8 9 12-17 18 7 8-7 16 12 4 28z" fill="url(#rust)" stroke="#14170f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M18 98l18 4M44 86l-4 18M64 92l12 9M30 108l22-4" stroke="#d08850" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+<rect x="22" y="94" width="20" height="8" transform="rotate(-18 32 98)" fill="url(#steel)" stroke="#14170f" stroke-width="1.6"/>
+<circle cx="62" cy="106" r="8" fill="url(#steel)" stroke="#14170f" stroke-width="2"/><circle cx="62" cy="106" r="3" fill="#14170f"/>
+<path d="M78 98l10-6 6 4-10 7z" fill="#5a5e52" stroke="#14170f" stroke-width="1.5"/>
+<rect x="132" y="78" width="34" height="38" fill="url(#box)" stroke="#14170f" stroke-width="2"/>
+<rect x="136" y="84" width="26" height="10" fill="#1d2214" stroke="#14170f" stroke-width="1.5"/>
+<path d="M132 104h34" stroke="#f2a516" stroke-width="5"/><path d="M135 101.5l4 5M143 101.5l4 5M151 101.5l4 5M159 101.5l4 5" stroke="#14170f" stroke-width="2"/>
+<circle cx="146" cy="89" r="10" fill="url(#spark)"/>
+<g stroke="#ffd25a" stroke-width="1.5" stroke-linecap="round"><path d="M146 89l-8-7M146 89l9-6M146 89l-3 10M146 89l10 4"/></g>
+<rect x="96" y="110" width="40" height="7" fill="#3e4a26" stroke="#14170f" stroke-width="1.8"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f1ecd8"/><stop offset=".5" stop-color="#b9b39b"/><stop offset="1" stop-color="#6a6553"/></radialGradient>
+<linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dcd2"/><stop offset=".5" stop-color="#8a8f86"/><stop offset="1" stop-color="#4a4d42"/></linearGradient>
+</defs>
+<ellipse cx="32" cy="59" rx="22" ry="3.5" fill="#000" opacity=".35"/>
+<g transform="translate(27 30)">
+<g fill="url(#g)" stroke="#2a281e" stroke-width="2" stroke-linejoin="round">
+<path id="t" d="M-5 -24h10l2 9h-14z"/>
+<use href="#t" transform="rotate(45)"/><use href="#t" transform="rotate(90)"/><use href="#t" transform="rotate(135)"/>
+<use href="#t" transform="rotate(180)"/><use href="#t" transform="rotate(225)"/><use href="#t" transform="rotate(270)"/><use href="#t" transform="rotate(315)"/>
+<circle r="17"/>
+</g>
+<circle r="11" fill="none" stroke="#7a7560" stroke-width="2"/>
+<circle r="6.5" fill="#2c3320" stroke="#14170f" stroke-width="2"/>
+<path d="M-12 -8a14 14 0 0 1 10-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".7"/>
+</g>
+<g transform="translate(44 44) rotate(45)">
+<rect x="-3.5" y="-2" width="7" height="20" rx="2" fill="url(#w)" stroke="#1f211b" stroke-width="2"/>
+<path d="M-8 -10a8 8 0 1 1 16 0l-4 6h-8z" fill="url(#w)" stroke="#1f211b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="-2.5" y="-14" width="5" height="7" fill="#1f211b"/>
+</g>
+</svg>
