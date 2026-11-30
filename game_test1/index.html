@@ -95,6 +95,44 @@ img{display:block;max-width:100%}
 @keyframes heli{0%,100%{left:36%;transform:translateY(0)}50%{left:40%;transform:translateY(4px)}}
 .sbuff{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;white-space:nowrap;font-family:var(--f-num);font-size:11px;font-weight:700;background:#10283acc;border:1px solid var(--ad);color:#d7eeff;padding:1px 6px}
 
+/* 기지 맵 */
+.mapw{position:relative;flex:none;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 45%,#2e3322,#121410 78%);box-shadow:0 4px 0 #0008}
+.map{position:absolute;left:0;top:0;transform-origin:0 0}
+.gsvg{position:absolute;left:0;top:0;overflow:visible}
+.gsvg .t1{fill:#4c5534}.gsvg .t2{fill:#454d2f}
+.gsvg polygon.t1,.gsvg polygon.t2{stroke:#2a301b;stroke-width:1}
+.gsvg .pl{fill:#3e6a2a;stroke:#93c84d;stroke-width:1.5;cursor:pointer;animation:plp 1s ease-in-out infinite}
+@keyframes plp{50%{fill:#5a9a3a}}
+.bld{position:absolute;transform:translate(-50%,-100%);padding:0;display:block}
+.bld img{width:100%;filter:drop-shadow(0 3px 0 #0007)}
+.bld.sel img{filter:drop-shadow(0 0 3px #f2a516) drop-shadow(0 0 2px #f2a516) drop-shadow(0 3px 0 #0007)}
+.bld.uc img{filter:grayscale(.75) brightness(.7)}
+.bld.mv{opacity:.45}
+.blv{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);font-family:var(--f-num);font-size:9px;font-weight:700;background:#000c;border:1px solid var(--amber-d);color:var(--amber);padding:0 4px;line-height:1.35}
+.bub{position:absolute;left:50%;top:-8px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:#fffdf2;color:#1a1405;font-family:var(--f-num);font-size:10px;font-weight:700;padding:1px 6px 1px 2px;border-radius:10px;border:1.5px solid #14170f;white-space:nowrap;font-style:normal;animation:bub 1.2s ease-in-out infinite;z-index:2;cursor:pointer;box-shadow:0 2px 0 #0008}
+@keyframes bub{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
+.bub img{width:13px;height:13px}
+.bub.full{background:#ffd25a}
+.cons{position:absolute;left:12%;right:12%;top:-3px;height:5px;background:#000a;border:1px solid #14170f}
+.cons i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+.ctm{position:absolute;left:50%;top:-17px;transform:translateX(-50%);font-family:var(--f-num);font-size:9px;font-weight:700;background:#000c;color:#fff;padding:0 4px;white-space:nowrap}
+.bstat{position:absolute;right:6px;top:6px;font-family:var(--f-num);font-size:10px;color:var(--muted);background:#000a;padding:1px 6px;border:1px solid var(--line)}
+.bstat b{color:var(--green)}
+.res.full b{color:var(--red)!important}
+.blist{display:flex;flex-direction:column;gap:6px;width:100%;max-height:50vh;overflow-y:auto;text-align:left}
+.bitem{display:flex;gap:10px;align-items:center;padding:8px;background:var(--panel2);border:1px solid var(--line);text-align:left}
+.bitem img{width:52px;flex:none}
+.bitem b{font-size:14px}.bitem em{font-style:normal;font-family:var(--f-num);font-size:11px;color:var(--muted)}
+.bitem .sub{display:block;font-size:11px}
+.bitem .bc{display:flex;gap:6px;align-items:center;font-size:12px;margin-top:2px;flex-wrap:wrap}
+.bitem:disabled{opacity:.45;cursor:not-allowed}
+.bitem:not(:disabled):hover{border-color:var(--amber)}
+table.rank td:nth-child(2){font-family:var(--f-body);text-align:left;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.rank th:nth-child(2){text-align:left}
+table.rank tr.me td{color:var(--amber);background:#2a2412}
+.rk{display:inline-grid;place-items:center;min-width:20px;height:20px;font-family:var(--f-num);font-size:11px;border:1px solid var(--line)}
+.rk.r0{background:#f2a516;color:#1a1405;border-color:#f2a516}.rk.r1{background:#c9ccc0;color:#1a1405;border-color:#c9ccc0}.rk.r2{background:#b86a3e;color:#fff;border-color:#b86a3e}
+
 /* 시설 카드 */
 .fac{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start}
 .fac .pic{background:radial-gradient(circle at 50% 40%,#2a3020,#0f110c 75%);border:1px solid var(--line);padding:4px;aspect-ratio:1;display:grid;place-items:center}
@@ -251,7 +289,7 @@ td:first-child{font-family:var(--f-body)}
     <button data-tab="base" class="on"><img src="assets/fac-generator.svg" alt="">기지</button>
     <button data-tab="armory"><img src="assets/weapon-m249.svg" alt="">무기고</button>
     <button data-tab="sortie"><img src="assets/zombie-a.svg" alt="">출격</button>
-    <button data-tab="stats"><img src="assets/icon-cp.svg" alt="">통계</button>
+    <button data-tab="stats"><img src="assets/icon-cp.svg" alt="">랭킹</button>
   </nav>
 
   <div id="run" hidden>
@@ -301,11 +339,11 @@ const cost = (k, v) => `<span class="cost"><img src="${IC[k]}" alt="">${fmt(v)}<
 const rw = (k, v) => `<span><img src="${IC[k]}" alt="">${fmt(v)}</span>`;
 
 const DEF = () => ({
-  fuel: 300, scrap: 40, gems: 20, energy: 5, energyTs: now(),
+  fuel: 500, scrap: 50, gems: 20, energy: 5, energyTs: now(),
   gen: 1, yard: 0, hq: 0, train: 0,
   armor: 0, wlv: 0, pity: 0, rateUp: false,
   buffUntil: 0, crateAt: now(), heliAt: now() + 25000, lastSeen: now(),
-  scout: null, best: 0, runs: 0, qi: 0, scouts: 0, sfx: true, freeRevive: false, boost: false, trial: false,
+  scout: null, best: 0, runs: 0, qi: 0, scouts: 0, sfx: true, b: null, wins: 0, freeRevive: false, boost: false, trial: false,
   day: today(), rvDay: {}, rvTotal: {}, iapPrompt: false
 });
 let S = DEF();
@@ -314,7 +352,8 @@ function save() { S.lastSeen = now(); try { localStorage.setItem(KEY, JSON.strin
 
 /* ================= 리워디드 광고 ================= */
 const RV = {
-  offline:     { name: "오프라인 보상 2배", cap: 3 },
+  offline:     { name: "전체 수집 2배", cap: 3 },
+  build:       { name: "건설 가속", cap: 5 },
   buff:        { name: "생산 2배 버프", cap: 8 },
   heli:        { name: "보급 헬기", cap: 6 },
   crate:       { name: "보급 상자 즉시 열기", cap: 3 },
@@ -362,34 +401,59 @@ function passOffer() {
     buttons: [{ label: "나중에", on: closeModal }] });
 }
 
-/* ================= 경제 ================= */
-const FAC = {
-  gen:   { name: "발전기", img: "fac-generator", unlock: 0, desc: "연료를 자동 생산합니다. Lv 25·50·100·200에서 생산량 2배." },
-  hq:    { name: "정찰 본부", img: "fac-scout", unlock: 2, desc: "정찰대를 보내 보급품을 회수합니다. 레벨마다 보상 +15%, 더 먼 작전 지역이 열립니다." },
-  yard:  { name: "고철 처리장", img: "fac-scrapyard", unlock: 3, desc: "고철을 자동 생산합니다. 무기 강화의 핵심 재료입니다." },
-  train: { name: "훈련소", img: "fac-barracks", unlock: 5, desc: "출격 시 공격력 +6%, 내구도 +3% (레벨당)." }
+/* ================= 경제: 클래시 오브 클랜식 건물 배치 ================= */
+const BT = {
+  hq:     { name: "사령부", img: "fac-hq", w: 76, desc: "기지의 심장. 사령부 레벨이 다른 건물의 최대 레벨과 개수를 정합니다.", max: 10, time: 20, cost: l => ({ fuel: Math.round(600 * Math.pow(2.1, l - 2)), scrap: Math.round(40 * Math.pow(1.8, l - 2)) }), count: h => 1 },
+  gen:    { name: "발전기", img: "fac-generator", w: 58, desc: "연료를 만들어 쌓아둡니다. 말풍선을 눌러 수집하세요.", time: 6, cost: l => ({ fuel: Math.round(60 * Math.pow(1.65, l - 1)) }), count: h => [0, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6][h], col: "fuel", rate: l => 60 * l * Math.pow(1.05, l) },
+  yard:   { name: "고철 처리장", img: "fac-scrapyard", w: 62, desc: "고철을 만들어 쌓아둡니다. 무기 강화 재료입니다.", time: 8, cost: l => ({ fuel: Math.round(150 * Math.pow(1.65, l - 1)) }), count: h => [0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4][h], col: "scrap", rate: l => 4 * l * Math.pow(1.04, l) },
+  fstore: { name: "연료 저장고", img: "fac-fuelstore", w: 44, desc: "연료 최대 보관량을 늘립니다. 가득 차면 더 받을 수 없습니다.", time: 8, cost: l => ({ fuel: Math.round(200 * Math.pow(1.7, l - 1)) }), count: h => [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4][h], store: "fuel", cap: l => Math.round(1500 * Math.pow(1.6, l - 1)) },
+  sstore: { name: "고철 창고", img: "fac-scrapstore", w: 50, desc: "고철 최대 보관량을 늘립니다.", time: 8, cost: l => ({ fuel: Math.round(200 * Math.pow(1.7, l - 1)) }), count: h => [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4][h], store: "scrap", cap: l => Math.round(300 * Math.pow(1.6, l - 1)) },
+  scout:  { name: "정찰 본부", img: "fac-scout", w: 50, desc: "정찰대를 보내 보급품을 회수합니다. 레벨마다 보상 +15%, 먼 작전 지역 해금.", time: 10, cost: l => ({ fuel: Math.round(250 * Math.pow(1.7, l - 1)) }), count: h => h >= 2 ? 1 : 0 },
+  shop:   { name: "장갑 공방", img: "fac-workshop", w: 58, desc: "출격 시 장갑차 최대 내구도 +10% (레벨당).", time: 12, cost: l => ({ fuel: Math.round(300 * Math.pow(1.75, l - 1)), scrap: 15 * l }), count: h => h >= 2 ? 1 : 0 },
+  train:  { name: "훈련소", img: "fac-barracks", w: 56, desc: "출격 시 공격력 +6%, 내구도 +3% (레벨당).", time: 12, cost: l => ({ fuel: Math.round(350 * Math.pow(1.75, l - 1)), scrap: 20 * l }), count: h => h >= 3 ? 1 : 0 },
+  hut:    { name: "일꾼 오두막", img: "fac-builder", w: 40, desc: "건설 일꾼 1명이 삽니다. 일꾼이 많을수록 여러 건물을 동시에 짓습니다.", max: 1, time: 0, cost: l => ({}), gem: n => [0, 0, 250, 500, 1000][n] ?? 99999, count: h => 5 }
 };
-const FAC_ORDER = ["gen", "hq", "yard", "train"];
-function prodBase(lv = S.gen) {
-  let p = 60 * lv * Math.pow(1.05, lv);
-  for (const m of [25, 50, 100, 200]) if (lv >= m) p *= 2;
-  return p;
+const B_ORDER = ["gen", "yard", "fstore", "sstore", "scout", "shop", "train", "hut"];
+const GN = 9;
+const bOf = t => S.b.filter(b => b.t === t);
+function hqLv() { const h = S.b.find(b => b.t === "hq"); return h ? h.lv : 1; }
+const maxLvOf = t => Math.max(0, ...bOf(t).map(b => b.lv));
+const bMax = t => t === "hq" ? BT.hq.max : t === "hut" ? 1 : hqLv();
+const bTime = (t, l) => Math.round(BT[t].time * Math.pow(l, 1.8)); // 초 (프로토타입 단축)
+const builders = () => bOf("hut").length;
+const busy = () => S.b.filter(b => b.up).length;
+function syncLv() { S.gen = maxLvOf("gen"); S.yard = maxLvOf("yard"); S.hq = maxLvOf("scout"); S.train = maxLvOf("train"); S.armor = maxLvOf("shop"); }
+function capOf(k) { const h = hqLv(); let c = k === "fuel" ? 1000 + 500 * h : 200 + 100 * h; for (const b of S.b) if (BT[b.t].store === k && b.lv > 0) c += BT[b.t].cap(b.lv); return c; }
+function addRes(k, v) {
+  if (k === "gem") { S.gems += v; return v; }
+  const got = Math.max(0, Math.min(capOf(k) - S[k], v)); S[k] += got;
+  if (got < v - 1) toast(`${k === "fuel" ? "연료 저장고" : "고철 창고"}가 가득 찼습니다. 저장고를 업그레이드하세요`);
+  return got;
 }
+const bRate = b => BT[b.t].rate && b.lv > 0 && !b.up ? BT[b.t].rate(b.lv) : 0;
+const bAccCap = b => BT[b.t].rate ? BT[b.t].rate(Math.max(1, b.lv)) * 40 : 0; // 40분치까지 쌓임
+function prodBase() { return Math.max(10, bOf("gen").reduce((a, b) => a + (b.lv ? BT.gen.rate(b.lv) : 0), 0)); }
 function buffOn() { return S.buffUntil > now(); }
-function prod() { return prodBase() * (buffOn() ? 2 : 1); }
-const yardProd = (lv = S.yard) => lv > 0 ? 4 * lv * Math.pow(1.04, lv) : 0;
-function scrapProd() { return yardProd() * (buffOn() ? 2 : 1); }
-function facCost(k) {
-  const lv = S[k];
-  if (k === "gen") return { fuel: Math.round(50 * Math.pow(1.15, lv)) };
-  if (k === "hq") return { fuel: Math.round(150 * Math.pow(1.18, lv)) };
-  if (k === "yard") return { fuel: Math.round(120 * Math.pow(1.17, lv)) };
-  return { fuel: Math.round(200 * Math.pow(1.2, lv)), scrap: 8 * (lv + 1) };
-}
-function canPay(c) { return S.fuel >= (c.fuel || 0) && S.scrap >= (c.scrap || 0); }
-function pay(c) { S.fuel -= c.fuel || 0; S.scrap -= c.scrap || 0; }
+function prod() { return bOf("gen").reduce((a, b) => a + bRate(b), 0) * (buffOn() ? 2 : 1); }
+function yardProd() { return bOf("yard").reduce((a, b) => a + (b.lv ? BT.yard.rate(b.lv) : 0), 0); }
+function scrapProd() { return bOf("yard").reduce((a, b) => a + bRate(b), 0) * (buffOn() ? 2 : 1); }
+function canPay(c) { return S.fuel >= (c.fuel || 0) && S.scrap >= (c.scrap || 0) && S.gems >= (c.gem || 0); }
+function pay(c) { S.fuel -= c.fuel || 0; S.scrap -= c.scrap || 0; S.gems -= c.gem || 0; }
 const costHtml = c => Object.entries(c).map(([k, v]) => cost(k, v)).join(" ");
-const armorCost = () => Math.round(80 * Math.pow(1.2, S.armor));
+let bid = 0;
+const newB = (t, lv, x, y) => ({ id: "b" + Date.now().toString(36) + (bid++), t, lv, x, y, up: null, acc: 0 });
+function initBase() {
+  if (Array.isArray(S.b) && S.b.length) { syncLv(); return; }
+  const old = { gen: Math.max(1, S.gen || 1), yard: S.yard || 0, scout: S.hq || 0, train: S.train || 0, shop: S.armor || 0 };
+  const hq = Math.max(1, Math.min(10, ...[Math.max(...Object.values(old))]));
+  const L = v => Math.min(v, hq);
+  S.b = [newB("hq", hq, 4, 4), newB("gen", L(old.gen), 2, 4), newB("fstore", 1, 4, 1), newB("sstore", 1, 7, 4), newB("hut", 1, 8, 8), newB("hut", 1, 0, 8)];
+  if (old.yard) S.b.push(newB("yard", L(old.yard), 4, 7));
+  if (old.scout) S.b.push(newB("scout", L(old.scout), 1, 1));
+  if (old.train) S.b.push(newB("train", L(old.train), 7, 7));
+  if (old.shop) S.b.push(newB("shop", L(old.shop), 7, 1));
+  syncLv();
+}
 const RATE = [100, 100, 100, 100, 100, 100, 80, 65, 50, 35, 20, 15, 10, 7, 5];
 function enhRate() { return S.wlv >= 15 ? 0 : Math.min(100, RATE[S.wlv] + S.pity * 5 + (S.rateUp ? 5 : 0)); }
 const enhScrap = () => 10 + 8 * S.wlv;
@@ -397,24 +461,26 @@ const enhFuel = () => Math.round(40 * Math.pow(1.25, S.wlv));
 const wDmg = () => 10 * Math.pow(1.18, S.wlv);
 const trainDmg = (lv = S.train) => 1 + 0.06 * lv;
 const trainHp = (lv = S.train) => 1 + 0.03 * lv;
-function cp() { return Math.round(1000 * Math.pow(1.18, S.wlv) * (1 + 0.1 * S.armor) * trainDmg() + S.gen * 40 + S.yard * 30 + S.hq * 30); }
+function cp() { return Math.round(1000 * Math.pow(1.18, S.wlv) * (1 + 0.1 * S.armor) * trainDmg() + S.gen * 40 + S.yard * 30 + S.hq * 30 + hqLv() * 100); }
 function maxHpBase() { return 100 * (1 + 0.1 * S.armor); }
 
 /* 임무(가이드 퀘스트): 다음 목표를 항상 보여줘서 할 일이 끊기지 않게 한다 */
 const QUESTS = [
   { t: "첫 출격하기", c: () => S.runs >= 1, r: { scrap: 30 } },
-  { t: "발전기 Lv.3 달성", c: () => S.gen >= 3, r: { fuel: 400 } },
+  { t: "발전기 Lv.2 업그레이드", c: () => S.gen >= 2, r: { fuel: 300 } },
+  { t: "사령부 Lv.2 업그레이드", c: () => hqLv() >= 2, r: { gem: 10 } },
   { t: "정찰 본부 건설", c: () => S.hq >= 1, r: { gem: 10 } },
   { t: "정찰대 보내기", c: () => S.scouts >= 1, r: { scrap: 40 } },
-  { t: "M249 +3 강화", c: () => S.wlv >= 3, r: { gem: 15 } },
+  { t: "발전기 2개 보유", c: () => bOf("gen").filter(b => b.lv).length >= 2, r: { fuel: 600 } },
   { t: "고철 처리장 건설", c: () => S.yard >= 1, r: { fuel: 800 } },
+  { t: "M249 +3 강화", c: () => S.wlv >= 3, r: { gem: 15 } },
+  { t: "사령부 Lv.3 업그레이드", c: () => hqLv() >= 3, r: { gem: 20 } },
   { t: "WAVE 5 도달", c: () => S.best >= 5, r: { gem: 20 } },
-  { t: "발전기 Lv.6 달성", c: () => S.gen >= 6, r: { scrap: 80 } },
   { t: "훈련소 건설", c: () => S.train >= 1, r: { gem: 20 } },
   { t: "M249 +6 강화", c: () => S.wlv >= 6, r: { gem: 30 } },
-  { t: "WAVE 10 클리어", c: () => S.best >= 10, r: { gem: 50 } },
-  { t: "발전기 Lv.15 달성", c: () => S.gen >= 15, r: { scrap: 200 } },
-  { t: "M249 +10 강화", c: () => S.wlv >= 10, r: { gem: 100 } }
+  { t: "사령부 Lv.5 업그레이드", c: () => hqLv() >= 5, r: { gem: 50 } },
+  { t: "일꾼 오두막 3개", c: () => builders() >= 3, r: { scrap: 150 } },
+  { t: "WAVE 10 클리어", c: () => S.best >= 10, r: { gem: 100 } }
 ];
 function renderQuest() {
   const el = $("#quest");
@@ -426,7 +492,7 @@ function renderQuest() {
 }
 function claimQuest() {
   const q = QUESTS[S.qi]; if (!q || !q.c()) return;
-  S.fuel += q.r.fuel || 0; S.scrap += q.r.scrap || 0; S.gems += q.r.gem || 0; S.qi++;
+  if (q.r.fuel) addRes("fuel", q.r.fuel); if (q.r.scrap) addRes("scrap", q.r.scrap); S.gems += q.r.gem || 0; S.qi++;
   sfx("coin"); save(); renderAll(); toast(`임무 완료! ${q.t}`);
 }
 
@@ -444,8 +510,11 @@ function scoutReward(m) {
 const scoutDone = () => S.scout && now() >= S.scout.end;
 
 function tickEconomy(dt) {
-  S.fuel += prod() / 60 * dt;
-  S.scrap += scrapProd() / 60 * dt;
+  const bm = buffOn() ? 2 : 1;
+  for (const b of S.b) {
+    if (b.up && now() >= b.up.end) { b.lv++; b.up = null; syncLv(); toast(`${BT[b.t].name} Lv.${b.lv} ${b.lv === 1 ? "건설" : "업그레이드"} 완료!`); sfx("lvl"); }
+    const r = bRate(b); if (r) b.acc = Math.min(bAccCap(b), (b.acc || 0) + r / 60 * dt * bm);
+  }
   while (S.energy < 5 && now() - S.energyTs >= 20 * MIN) { S.energy++; S.energyTs += 20 * MIN; }
   if (S.energy >= 5) S.energyTs = now();
 }
@@ -463,7 +532,8 @@ function renderHUD() {
   if (lastCP !== null && c > lastCP) { const d = $("#cpd"); d.textContent = "▲ +" + (c - lastCP).toLocaleString("ko-KR"); d.classList.remove("on"); void d.offsetWidth; d.classList.add("on"); clearTimeout(renderHUD._t); renderHUD._t = setTimeout(() => d.classList.remove("on"), 1400); }
   lastCP = c;
   renderQuest();
-  const alert = now() >= S.crateAt || scoutDone() || FAC_ORDER.some(k => S[k] === 0 && S.gen >= FAC[k].unlock && canPay(facCost(k)));
+  const alert = now() >= S.crateAt || scoutDone() || S.b.some(b => BT[b.t].rate && b.acc > bAccCap(b) * .5);
+  $("#h-fuel").closest(".res").classList.toggle("full", S.fuel >= capOf("fuel") - 1); $("#h-scrap").closest(".res").classList.toggle("full", S.scrap >= capOf("scrap") - 1);
   const tb = document.querySelector('[data-tab="base"]');
   let dot = tb.querySelector(".dot");
   if (alert && !dot) { dot = document.createElement("i"); dot.className = "dot"; tb.appendChild(dot); }
@@ -471,43 +541,145 @@ function renderHUD() {
 }
 function heliVisible() { return now() >= S.heliAt && now() < S.heliAt + 20000; }
 
-/* 기지 전경 */
-const SPOTS = { hq: [4, 2, 24], train: [71, 6, 26], gen: [2, 50, 34], yard: [60, 54, 36] };
-function sceneHtml() {
-  const spot = k => {
-    const [l, t, w] = SPOTS[k], lv = S[k], f = FAC[k];
-    const locked = S.gen < f.unlock, off = lv === 0;
-    let work = "";
-    if (k === "gen") work = `<span class="work">+${fmt(prod())}/분</span>`;
-    if (k === "yard" && lv) work = `<span class="work">+${fmt(scrapProd())}/분</span>`;
-    if (k === "hq" && S.scout) work = scoutDone() ? `<span class="work cy">귀환!</span>` : `<span class="work cy" data-tm="${S.scout.end}">${mmss(S.scout.end - now())}</span>`;
-    return `<button class="spot ${off ? "off" : ""}" style="left:${l}%;top:${t}%;width:${w}%" data-act="goFac" data-k="${k}" aria-label="${f.name}">
-      ${work}<img src="${A(f.img)}" alt=""><span class="lvb">${locked ? "잠김" : off ? "건설" : "Lv." + lv}</span></button>`;
-  };
-  return `<div class="scene"><img class="bg" src="${A("bg-base")}" alt="">
-    ${["hq", "train", "gen", "yard"].map(spot).join("")}
+/* 기지 맵 (아이소메트릭, 클래시 오브 클랜식) */
+const TW = 40, TH = 20, MW = GN * TW, MOY = 54, MH = MOY + GN * TH + 18;
+const tpos = (i, j) => [MW / 2 + (i - j) * TW / 2, MOY + (i + j) * TH / 2 + TH / 2];
+const ui = { sel: null, mode: null };
+const dur = s => s >= 3600 ? Math.floor(s / 3600) + "시간 " + Math.round(s % 3600 / 60) + "분" : s >= 60 ? Math.floor(s / 60) + "분 " + (s % 60) + "초" : s + "초";
+function groundSvg() {
+  const poly = (i, j) => { const [x, y] = tpos(i, j); return `${x},${y - TH / 2} ${x + TW / 2},${y} ${x},${y + TH / 2} ${x - TW / 2},${y}`; };
+  const [tx, ty] = tpos(0, 0), [rx, ry] = tpos(GN - 1, 0), [bx, by] = tpos(GN - 1, GN - 1), [lx, ly] = tpos(0, GN - 1), p = 10;
+  const edge = `${tx},${ty - TH / 2 - p} ${rx + TW / 2 + p * 2},${ry} ${bx},${by + TH / 2 + p} ${lx - TW / 2 - p * 2},${ly}`;
+  let s = `<svg class="gsvg" viewBox="0 0 ${MW} ${MH}" width="${MW}" height="${MH}" aria-hidden="true">
+    <polygon points="${edge}" fill="#2a2416" transform="translate(0 6)"/><polygon points="${edge}" fill="#3b3423" stroke="#14170f" stroke-width="2"/>
+    <polygon points="${edge}" fill="none" stroke="#f2a516" stroke-width="1.5" stroke-dasharray="6 6" opacity=".45"/>`;
+  for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) {
+    const o = S.b.some(b => b.x === i && b.y === j), m = ui.mode;
+    let cls = (i + j) % 2 ? "t1" : "t2", act = "";
+    if (m && !o) { cls += " pl"; act = ` data-act="placeAt" data-i="${i}" data-j="${j}"`; }
+    else if (!m && !o) act = ` data-act="desel"`;
+    s += `<polygon class="${cls}" points="${poly(i, j)}"${act}/>`;
+  }
+  return s + `</svg>`;
+}
+function bHtml(b) {
+  const T = BT[b.t], [x, y] = tpos(b.x, b.y);
+  let extra = "";
+  if (b.up) { const pr = clamp(1 - (b.up.end - now()) / (b.up.dur * 1000), 0, 1); extra = `<span class="cons"><i style="width:${pr * 100}%"></i></span><span class="ctm" data-tm="${b.up.end}">${mmss(b.up.end - now())}</span>`; }
+  else if (T.rate && b.acc >= Math.max(1, bAccCap(b) * .08)) extra = `<i class="bub ${b.acc >= bAccCap(b) - 1 ? "full" : ""}" data-act="collect" data-id="${b.id}"><img src="${IC[T.col]}" alt="">${fmt(b.acc)}</i>`;
+  return `<button class="bld ${ui.sel === b.id ? "sel" : ""} ${b.up ? "uc" : ""} ${ui.mode && ui.mode.id === b.id ? "mv" : ""}" style="left:${x}px;top:${y + TH / 2}px;width:${T.w}px;z-index:${10 + b.x + b.y}" data-act="selB" data-id="${b.id}" aria-label="${T.name} Lv.${b.lv}"><img src="${A(T.img)}" alt="">${b.lv ? `<span class="blv">${b.lv}</span>` : ""}${extra}</button>`;
+}
+function mapHtml() {
+  const k = Math.min(1.5, Math.max(.6, ($("#screen").clientWidth - 24) / MW));
+  return `<div class="mapw" style="height:${Math.round(MH * k)}px"><div class="map" style="width:${MW}px;height:${MH}px;transform:scale(${k})">
+    ${groundSvg()}${S.b.map(bHtml).join("")}
     ${heliVisible() ? `<button class="sheli" data-act="heli" aria-label="보급 헬기"><img src="${A("heli")}" alt=""><span>보급 투하!</span></button>` : ""}
-    ${buffOn() ? `<span class="sbuff">생산 ×2 · ${hhmm(S.buffUntil - now())}</span>` : ""}
-  </div>`;
+  </div>${buffOn() ? `<span class="sbuff">생산 ×2 · ${hhmm(S.buffUntil - now())}</span>` : ""}
+  <span class="bstat">일꾼 <b>${builders() - busy()}/${builders()}</b></span></div>`;
 }
-function facCard(k) {
-  const f = FAC[k], lv = S[k], locked = S.gen < f.unlock, c = facCost(k);
-  let stat = "";
-  if (k === "gen") stat = `<img class="ico" src="${IC.fuel}" alt="">${fmt(prodBase())}<small>/분</small><span class="arrow">→ ${fmt(prodBase(lv + 1))}</span>`;
-  if (k === "yard") stat = `<img class="ico" src="${IC.scrap}" alt="">${fmt(yardProd())}<small>/분</small><span class="arrow">→ ${fmt(yardProd(lv + 1))}</span>`;
-  if (k === "train") stat = `공격 +${Math.round((trainDmg() - 1) * 100)}%<small>내구 +${Math.round((trainHp() - 1) * 100)}%</small><span class="arrow">→ +${Math.round((trainDmg(lv + 1) - 1) * 100)}%</span>`;
-  if (k === "hq") stat = `보상 ×${(1 + 0.15 * Math.max(0, lv - 1)).toFixed(2)}<span class="arrow">→ ×${(1 + 0.15 * lv).toFixed(2)}</span>`;
-  return `<section class="card fac ${locked ? "locked" : ""}" id="fac-${k}">
-    <div class="pic"><img src="${A(f.img)}" alt=""></div>
-    <div class="info">
-      <div class="row"><h3>${f.name}</h3><span class="tag">${lv ? "Lv." + lv : "미건설"}</span></div>
-      ${locked ? `<span class="lock">발전기 Lv.${f.unlock}에서 해금</span><div class="sub">${f.desc}</div>`
-        : `${lv ? `<div class="stat">${stat}</div>` : `<div class="sub">${f.desc}</div>`}
-           <div class="btns"><button class="btn pri" data-act="facUp" data-k="${k}" ${canPay(c) ? "" : "disabled"}>${lv ? "업그레이드" : "건설"} · ${costHtml(c)}</button></div>`}
-    </div></section>`;
+function statHtml(b) {
+  const T = BT[b.t], l = b.lv, n = l + 1, ar = v => `<span class="arrow">→ ${v}</span>`, can = !b.up && l < bMax(b.t);
+  if (T.rate) return `<div class="stat"><img class="ico" src="${IC[T.col]}" alt="">${fmt(T.rate(Math.max(1, l)))}<small>/분</small>${can ? ar(fmt(T.rate(n))) : ""}<small>· 쌓임 ${fmt(b.acc)}/${fmt(bAccCap(b))}</small></div>`;
+  if (T.store) return `<div class="stat"><img class="ico" src="${IC[T.store]}" alt="">+${fmt(T.cap(Math.max(1, l)))}<small>보관</small>${can ? ar("+" + fmt(T.cap(n))) : ""}<small>· 총 ${fmt(capOf(T.store))}</small></div>`;
+  if (b.t === "hq") { const un = B_ORDER.filter(t => BT[t].count(n) > BT[t].count(l)).map(t => BT[t].name); return `<div class="stat">최대 건물 레벨 ${l}${l < 10 ? ar(n) : ""}</div>${un.length && l < 10 ? `<div class="sub" style="color:var(--green)">Lv.${n} 해금: ${un.join(", ")} 추가</div>` : ""}`; }
+  if (b.t === "scout") return `<div class="stat">정찰 보상 ×${(1 + .15 * Math.max(0, l - 1)).toFixed(2)}${can ? ar("×" + (1 + .15 * (n - 1)).toFixed(2)) : ""}</div>`;
+  if (b.t === "shop") return `<div class="stat">내구도 +${l * 10}%${can ? ar("+" + n * 10 + "%") : ""}</div>`;
+  if (b.t === "train") return `<div class="stat">공격 +${l * 6}% · 내구 +${l * 3}%${can ? ar("+" + n * 6 + "%") : ""}</div>`;
+  if (b.t === "hut") return `<div class="stat">일꾼 ${builders()}명 중 ${busy()}명 작업 중</div>`;
+  return "";
 }
+function accTotals() { return S.b.reduce((a, x) => { if (BT[x.t].rate) a[BT[x.t].col] += x.acc || 0; return a; }, { fuel: 0, scrap: 0 }); }
+function panelHtml() {
+  if (ui.mode) {
+    const nm = ui.mode.k === "place" ? BT[ui.mode.t].name : BT[(S.b.find(x => x.id === ui.mode.id) || { t: "hq" }).t].name;
+    return `<section class="card"><div class="row"><h3>${nm} ${ui.mode.k === "place" ? "배치" : "이동"}</h3><button class="btn" style="flex:none;min-width:0" data-act="cancelMode">취소</button></div><div class="sub">지도의 반짝이는 초록 빈 칸을 누르세요.</div></section>`;
+  }
+  const b = S.b.find(x => x.id === ui.sel);
+  if (!b) {
+    const tot = accTotals(), has = tot.fuel + tot.scrap >= 1;
+    return `<section class="card"><div class="row"><h3>기지 관리</h3><span class="tag">사령부 Lv.${hqLv()} · 일꾼 ${builders() - busy()}/${builders()}</span></div>
+      <div class="sub">건물을 누르면 업그레이드, 생산 건물 위 말풍선을 누르면 수집합니다. 보관 한도 · 연료 ${fmt(capOf("fuel"))} · 고철 ${fmt(capOf("scrap"))}</div>
+      <div class="btns"><button class="btn pri" data-act="buildMenu">건설</button><button class="btn" data-act="collectAll" ${has ? "" : "disabled"}>전체 수집</button></div>
+      <div class="btns"><button class="btn ad" data-act="collectAll2" ${!has || rvLeft("offline") <= 0 ? "disabled" : ""}>전체 2배 수집 ${capTxt("offline")}</button></div></section>`;
+  }
+  const T = BT[b.t], nl = b.lv + 1, c = T.cost(nl);
+  let act = "";
+  if (b.up) { const g = Math.max(1, Math.ceil((b.up.end - now()) / 30000)); act = `<div class="btns"><button class="btn ad" data-act="speedB" data-id="${b.id}" ${rvLeft("build") <= 0 ? "disabled" : ""}>건설 가속 ${capTxt("build")}</button><button class="btn" data-act="gemB" data-id="${b.id}" ${S.gems < g ? "disabled" : ""}>${cost("gem", g)} 즉시 완료</button></div>`; }
+  else if (b.t === "hut") act = "";
+  else if (b.lv >= (T.max || 99)) act = `<div class="sub">최대 레벨입니다.</div>`;
+  else if (b.t !== "hq" && b.lv >= hqLv()) act = `<div class="lock">사령부 Lv.${b.lv + 1} 필요</div>`;
+  else { const noB = busy() >= builders(); act = `<div class="btns"><button class="btn pri" data-act="upB" data-id="${b.id}" ${!canPay(c) || noB ? "disabled" : ""}>${noB ? "일꾼이 모두 작업 중" : `Lv.${nl} 업그레이드 · ${costHtml(c)} · ${dur(bTime(b.t, nl))}`}</button></div>`; }
+  return `<section class="card fac"><div class="pic"><img src="${A(T.img)}" alt=""></div><div class="info">
+    <div class="row"><h3>${T.name}</h3><span class="tag">${b.up ? (b.lv ? `Lv.${b.lv} → ${nl}` : "건설 중") : "Lv." + b.lv}</span></div>
+    <div class="sub">${T.desc}</div>${statHtml(b)}${act}
+    <div class="btns">${T.rate && !b.up ? `<button class="btn" data-act="collect" data-id="${b.id}" ${b.acc < 1 ? "disabled" : ""}>수집</button>` : ""}<button class="btn" data-act="moveB" data-id="${b.id}">이동</button><button class="btn" data-act="desel">닫기</button></div>
+  </div></section>`;
+}
+function buildMenu() {
+  const h = hqLv(), free = busy() < builders();
+  const items = B_ORDER.map(t => {
+    const T = BT[t], have = bOf(t).length, lim = T.count(h), c = t === "hut" ? { gem: T.gem(have) } : T.cost(1);
+    const need = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(x => T.count(x) > have);
+    const lock = have >= lim ? (t === "hut" ? "최대 개수" : need ? `사령부 Lv.${need}에서 추가 가능` : "최대 개수") : "";
+    const dis = !!lock || !canPay(c) || (t !== "hut" && !free);
+    return `<button class="bitem" data-t="${t}" ${dis ? "disabled" : ""}><img src="${A(T.img)}" alt=""><span><b>${T.name}</b> <em>${have}/${lim}</em><span class="sub">${lock || T.desc}</span><span class="bc">${costHtml(c) || "무료"}${t !== "hut" ? ` · ${dur(bTime(t, 1))}` : ""}</span></span></button>`;
+  }).join("");
+  showModal({ title: "건설", html: `${free ? "" : `<div class="near">일꾼이 모두 작업 중입니다. 오두막을 늘리거나 건설을 가속하세요.</div>`}<div class="blist">${items}</div><div class="note">프로토타입이라 건설 시간을 초·분 단위로 줄였습니다. 실제 빌드는 분~시간 단위입니다.</div>`,
+    buttons: [{ label: "닫기", on: closeModal }],
+    extra: m => m.querySelectorAll(".bitem").forEach(el => el.onclick = () => { closeModal(); ui.mode = { k: "place", t: el.dataset.t }; ui.sel = null; renderScreen(); toast("초록 빈 칸을 눌러 배치하세요"); }) });
+}
+function collectB(b, mult = 1, quiet) {
+  const k = BT[b.t].col, want = Math.floor(b.acc * mult); if (want < 1) return 0;
+  const got = addRes(k, want); b.acc = Math.max(0, b.acc - got / mult);
+  if (got && !quiet) { sfx("coin"); toast(`${k === "fuel" ? "연료" : "고철"} +${fmt(got)}`); }
+  return got;
+}
+function collectAll(mult) {
+  let f = 0, s = 0;
+  for (const b of S.b) if (BT[b.t].rate) { const g = collectB(b, mult, true); if (BT[b.t].col === "fuel") f += g; else s += g; }
+  if (f + s) { sfx("coin"); toast(`수집: 연료 +${fmt(f)}${s ? ` · 고철 +${fmt(s)}` : ""}`); }
+  save(); renderAll();
+}
+
+/* 랭킹 (아티팩트 공유 저장소) */
+const LB = { db: null, user: null, me: null, rows: [], names: {}, status: "loading", ro: false, last: "" };
+const esc = v => String(v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+async function initSocial() {
+  if (!window.claude || !window.claude.use) { LB.status = "off"; rankRefresh(); return; }
+  const timer = setTimeout(() => { if (LB.status === "loading") { LB.status = "off"; rankRefresh(); } }, 10000);
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) { clearTimeout(timer); LB.status = "off"; rankRefresh(); return; }
+    LB.db = db; LB.user = user; LB.me = await user.id();
+    db.collection("scores").orderBy("score", "desc").limit(50).onSnapshot(snap => {
+      clearTimeout(timer); LB.rows = snap.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() })); LB.status = "ok";
+      const ids = LB.rows.map(r => r.id); if (ids.length) user.profiles(ids).then(ps => { for (const id in ps) LB.names[id] = ps[id].name || ""; rankRefresh(); }).catch(() => {});
+      rankRefresh();
+    }, () => { clearTimeout(timer); LB.status = "err"; rankRefresh(); });
+    pushScore();
+  } catch (e) { clearTimeout(timer); LB.status = "off"; rankRefresh(); }
+}
+function pushScore() {
+  if (!LB.db || !LB.me || LB.ro) return;
+  const c = cp(), data = { best: S.best, cp: c, hq: hqLv(), wins: S.wins || 0, score: S.best * 1e7 + c, at: Date.now() };
+  const key = [data.best, data.cp, data.hq, data.wins].join("|"); if (key === LB.last) return; LB.last = key;
+  LB.db.doc("scores/" + LB.me).set(data).catch(() => { LB.ro = true; rankRefresh(); });
+}
+function rankRefresh() { if (tab === "stats" && $("#run").hidden && $("#modal").hidden) renderScreen(); }
+function rankHtml() {
+  if (LB.status === "off") return `<div class="sub">랭킹은 Claude 플레이 링크에서 로그인한 상태로 열면 표시됩니다. 링크를 공유받은 사람끼리 순위를 겨룹니다.</div>`;
+  if (LB.status === "loading") return `<div class="sub">랭킹을 불러오는 중…</div>`;
+  if (LB.status === "err") return `<div class="sub">랭킹을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>`;
+  if (!LB.rows.length) return `<div class="sub">아직 기록이 없습니다. 출격해서 첫 기록을 남기세요.</div>`;
+  const myRank = LB.rows.findIndex(r => r.id === LB.me);
+  return `${myRank >= 0 ? `<div class="sub">내 순위 <b class="num" style="color:var(--amber)">${myRank + 1}위</b> / ${LB.rows.length}명</div>` : ""}
+    <div style="overflow-x:auto"><table class="rank"><thead><tr><th>순위</th><th>지휘관</th><th>최고 WAVE</th><th>전투력</th><th>사령부</th></tr></thead><tbody>
+    ${LB.rows.map((r, i) => `<tr class="${r.id === LB.me ? "me" : ""}"><td><b class="rk r${i}">${i + 1}</b></td><td>${esc(LB.names[r.id] || (r.id === LB.me ? "나" : "지휘관"))}${r.id === LB.me ? " (나)" : ""}</td><td>${esc(r.best ?? 0)}</td><td>${esc(Number(r.cp || 0).toLocaleString("ko-KR"))}</td><td>Lv.${esc(r.hq ?? 1)}</td></tr>`).join("")}
+    </tbody></table></div>${LB.ro ? `<div class="note">이 링크에서 보기 권한만 있어 내 기록은 올라가지 않습니다.</div>` : ""}`;
+}
+
 function scoutCard() {
-  if (S.hq === 0) return `<section class="card"><div class="squad"><img src="${A("fac-scout")}" alt=""><div class="t"><h3>자동 정찰</h3><div class="sub">정찰 본부를 지으면 정찰대를 보내 접속하지 않는 동안에도 보급품을 모을 수 있습니다. ${S.gen < 2 ? "(발전기 Lv.2 필요)" : ""}</div></div></div></section>`;
+  if (S.hq === 0) return `<section class="card"><div class="squad"><img src="${A("fac-scout")}" alt=""><div class="t"><h3>자동 정찰</h3><div class="sub">정찰 본부를 지으면 정찰대를 보내 접속하지 않는 동안에도 보급품을 모을 수 있습니다. ${hqLv() < 2 ? "(사령부 Lv.2 필요)" : "(건설 메뉴에서 지을 수 있습니다)"}</div></div></div></section>`;
   if (S.scout) {
     const m = MISSIONS.find(x => x.id === S.scout.id), r = S.scout.r, done = scoutDone();
     const p = clamp(1 - (S.scout.end - now()) / (S.scout.dur * MIN), 0, 1);
@@ -536,15 +708,13 @@ function renderScreen() {
   const sc = $("#screen"); renderScreen._sig = screenSig();
   if (tab === "base") {
     const crateReady = now() >= S.crateAt, bl = S.buffUntil - now();
-    sc.innerHTML = `${sceneHtml()}
+    sc.innerHTML = `${mapHtml()}${panelHtml()}
     ${scoutCard()}
-    <div class="sect">생산 시설</div>
-    ${FAC_ORDER.map(facCard).join("")}
     <div class="sect">보급</div>
     <section class="card">
       <div class="row"><h3>생산 2배 버프</h3><span class="tag">${bl > 0 ? "남음 " + hhmm(bl) : "꺼짐"}</span></div>
       <div class="meter"><i style="width:${clamp(bl / (240 * MIN), 0, 1) * 100}%"></i></div>
-      <div class="sub">연료와 고철 생산이 모두 2배. 광고 1회당 30분, 최대 4시간까지 누적</div>
+      <div class="sub">발전기·고철 처리장 생산 2배. 광고 1회당 30분, 최대 4시간까지 누적</div>
       <div class="btns"><button class="btn ad" data-act="buff" ${rvLeft("buff") <= 0 || bl > 210 * MIN ? "disabled" : ""}>30분 추가 ${capTxt("buff")}</button></div>
     </section>
     <section class="card fac">
@@ -555,14 +725,6 @@ function renderScreen() {
         <div class="btns">${crateReady
           ? `<button class="btn pri" data-act="crate">열기</button>`
           : `<button class="btn ad" data-act="crateAd" ${rvLeft("crate") <= 0 ? "disabled" : ""}>지금 열기 ${capTxt("crate")}</button>`}</div>
-      </div>
-    </section>
-    <section class="card fac">
-      <div class="pic"><img src="${A("tank-body")}" alt="" style="width:60%"></div>
-      <div class="info">
-        <div class="row"><h3>장갑차 장갑</h3><span class="tag">Lv.${S.armor}</span></div>
-        <div class="stat">내구도 ${Math.round(maxHpBase())}<span class="arrow">→ ${Math.round(100 * (1 + 0.1 * (S.armor + 1)))}</span></div>
-        <div class="btns"><button class="btn pri" data-act="armor" ${S.fuel < armorCost() ? "disabled" : ""}>보강 · ${cost("fuel", armorCost())}</button></div>
       </div>
     </section>`;
   } else if (tab === "armory") {
@@ -612,6 +774,7 @@ function renderScreen() {
   } else {
     const tot = rvTotalCount(), dayTot = Object.values(S.rvDay).reduce((a, b) => a + b, 0);
     sc.innerHTML = `
+    <section class="card"><div class="row"><h3>랭킹</h3><span class="tag">최고 WAVE · 전투력</span></div>${rankHtml()}</section>
     <section class="card">
       <h3>리워디드 광고 시청 기록</h3>
       <div class="row"><span class="sub">오늘 <b class="num" style="color:var(--fg)">${dayTot}</b>회 · 누적 <b class="num" style="color:var(--fg)">${tot}</b>회</span>
@@ -631,8 +794,10 @@ function renderScreen() {
 }
 /* 화면 구조가 바뀔 때만 다시 그린다(애니메이션 끊김 방지). 타이머 숫자는 data-tm으로 갱신 */
 function screenSig() {
-  return [tab, now() >= S.crateAt, !!scoutDone(), !!S.scout, heliVisible(), buffOn(), Math.ceil((S.buffUntil - now()) / MIN), S.energy,
-    FAC_ORDER.map(k => canPay(facCost(k))).join(), S.fuel >= armorCost(), S.scrap >= enhScrap() && S.fuel >= enhFuel(), Math.floor(prod()), Math.floor(scrapProd())].join("|");
+  const sb = S.b.map(b => b.id + ":" + b.lv + ":" + b.x + "," + b.y + (b.up ? "u" : "") + ":" + Math.floor((b.acc || 0) / Math.max(1, bAccCap(b) * .08))).join();
+  const selB = S.b.find(x => x.id === ui.sel);
+  return [tab, sb, ui.sel, JSON.stringify(ui.mode), busy(), selB ? canPay(BT[selB.t].cost(selB.lv + 1)) : "", accTotals().fuel >= 1, now() >= S.crateAt, !!scoutDone(), !!S.scout, heliVisible(), buffOn(), Math.ceil((S.buffUntil - now()) / MIN), S.energy,
+    S.scrap >= enhScrap() && S.fuel >= enhFuel(), S.gems, LB.status, LB.rows.length].join("|");
 }
 function renderAll() { renderHUD(); if ($("#run").hidden) renderScreen(); }
 
@@ -654,18 +819,36 @@ function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; }
 
 /* ================= 기지 액션 ================= */
 const ACT = {
-  facUp(el) {
-    const k = el.dataset.k, c = facCost(k);
-    if (!canPay(c) || S.gen < FAC[k].unlock) return;
-    pay(c); const built = S[k] === 0; S[k]++; save(); renderAll();
-    toast(built ? `${FAC[k].name} 건설 완료!` : `${FAC[k].name} Lv.${S[k]}`);
+  selB(el) { if (ui.mode) return; ui.sel = ui.sel === el.dataset.id ? null : el.dataset.id; renderScreen(); },
+  desel() { if (ui.sel) { ui.sel = null; renderScreen(); } },
+  buildMenu() { buildMenu(); },
+  cancelMode() { ui.mode = null; renderScreen(); },
+  placeAt(el) {
+    const i = +el.dataset.i, j = +el.dataset.j, m = ui.mode; if (!m || S.b.some(b => b.x === i && b.y === j)) return;
+    if (m.k === "move") { const b = S.b.find(x => x.id === m.id); if (b) { b.x = i; b.y = j; ui.sel = b.id; } ui.mode = null; save(); renderScreen(); return; }
+    const T = BT[m.t], have = bOf(m.t).length;
+    if (have >= T.count(hqLv())) { ui.mode = null; renderScreen(); return; }
+    if (m.t === "hut") { const c = { gem: T.gem(have) }; if (!canPay(c)) return toast("젬이 부족합니다"); pay(c); const b = newB("hut", 1, i, j); S.b.push(b); ui.sel = b.id; toast("일꾼이 1명 늘었습니다"); }
+    else {
+      if (busy() >= builders()) return toast("일꾼이 모두 작업 중입니다");
+      const c = T.cost(1); if (!canPay(c)) return toast("자원이 부족합니다");
+      pay(c); const b = newB(m.t, 0, i, j), sec = bTime(m.t, 1); b.up = { end: now() + sec * 1000, dur: sec }; S.b.push(b); ui.sel = b.id; sfx("coin");
+    }
+    ui.mode = null; save(); renderAll();
   },
-  goFac(el) {
-    const k = el.dataset.k;
-    if (k === "hq" && S.scout) { const t = $("#screen .squad"); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    const c = $("#fac-" + k); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" });
+  moveB(el) { ui.mode = { k: "move", id: el.dataset.id }; ui.sel = null; renderScreen(); },
+  upB(el) {
+    const b = S.b.find(x => x.id === el.dataset.id); if (!b || b.up) return;
+    const T = BT[b.t], nl = b.lv + 1, c = T.cost(nl);
+    if (nl > (T.max || 99) || (b.t !== "hq" && nl > hqLv()) || busy() >= builders() || !canPay(c)) return;
+    if (T.rate && b.acc >= 1) collectB(b, 1, true);
+    pay(c); const sec = bTime(b.t, nl); b.up = { end: now() + sec * 1000, dur: sec }; save(); renderAll(); toast(`${T.name} Lv.${nl} 업그레이드 시작`); sfx("coin");
   },
-  armor() { const c = armorCost(); if (S.fuel < c) return; S.fuel -= c; S.armor++; save(); renderAll(); },
+  speedB(el) { const b = S.b.find(x => x.id === el.dataset.id); if (!b || !b.up) return; watchAd("build", () => { const rem = b.up.end - now(); b.up.end = now() + Math.max(0, rem - Math.max(180000, rem * .5)); toast("건설 가속!"); }); },
+  gemB(el) { const b = S.b.find(x => x.id === el.dataset.id); if (!b || !b.up) return; const g = Math.max(1, Math.ceil((b.up.end - now()) / 30000)); if (S.gems < g) return; S.gems -= g; b.up.end = now(); tickEconomy(0); save(); renderAll(); },
+  collect(el) { const b = S.b.find(x => x.id === el.dataset.id); if (b) collectB(b); save(); renderAll(); },
+  collectAll() { collectAll(1); },
+  collectAll2() { watchAd("offline", () => collectAll(2)); },
   buff() { watchAd("buff", () => { S.buffUntil = Math.min(Math.max(now(), S.buffUntil) + 30 * MIN, now() + 240 * MIN); toast("생산 2배 +30분"); }); },
   crate() { openCrate(); },
   crateAd() { watchAd("crate", () => openCrate()); },
@@ -679,7 +862,7 @@ const ACT = {
   heli() {
     const P = prodBase();
     showModal({ title: "보급 헬기 도착", html: `<img class="mimg" src="${A("heli")}" alt=""><div class="sub">광고를 보면 보급품을 투하합니다</div><div class="rlist">${rw("fuel", P * 30)}${rw("scrap", 20)}</div><div class="sub">연료 30분 생산분</div>`,
-      buttons: [{ label: "보급품 받기 " + capTxt("heli"), cls: "ad", disabled: rvLeft("heli") <= 0, on: () => { closeModal(); S.heliAt = now() + rnd(40000, 80000); watchAd("heli", () => { S.fuel += P * 30; S.scrap += 20; toast(`연료 +${fmt(P * 30)} · 고철 +20`); }); } },
+      buttons: [{ label: "보급품 받기 " + capTxt("heli"), cls: "ad", disabled: rvLeft("heli") <= 0, on: () => { closeModal(); S.heliAt = now() + rnd(40000, 80000); watchAd("heli", () => { addRes("fuel", P * 30); addRes("scrap", 20); toast(`연료 +${fmt(P * 30)} · 고철 +20`); }); } },
         { label: "보내기", on: () => { closeModal(); S.heliAt = now() + rnd(40000, 80000); save(); renderAll(); } }] });
   },
   enh() { doEnhance(); },
@@ -693,16 +876,16 @@ const ACT = {
   dbgHeli() { S.heliAt = now(); setTab("base"); },
   dbgReset() {
     if (!resetArm) { resetArm = true; renderScreen(); setTimeout(() => { resetArm = false; if (tab === "stats") renderScreen(); }, 3000); return; }
-    resetArm = false; S = DEF(); lastCP = null; save(); renderAll(); toast("초기화했습니다");
+    resetArm = false; S = DEF(); initBase(); ui.sel = null; ui.mode = null; lastCP = null; save(); renderAll(); toast("초기화했습니다");
   }
 };
 function claimScout(mult) {
   if (!scoutDone()) return;
-  const r = S.scout.r; S.fuel += r.fuel * mult; S.scrap += r.scrap * mult; S.gems += r.gem * mult; S.scout = null;
+  const r = S.scout.r; addRes("fuel", r.fuel * mult); addRes("scrap", r.scrap * mult); S.gems += r.gem * mult; S.scout = null;
   save(); renderAll(); toast(`정찰 보상: 연료 +${fmt(r.fuel * mult)} · 고철 +${fmt(r.scrap * mult)}${r.gem ? ` · 젬 +${r.gem * mult}` : ""}`);
 }
 function openCrate() {
-  const sc = Math.round(rnd(25, 50)); S.scrap += sc; S.gems += 5; S.crateAt = now() + 10 * MIN;
+  const sc = Math.round(rnd(25, 50)); addRes("scrap", sc); S.gems += 5; S.crateAt = now() + 10 * MIN;
   save(); renderAll(); toast(`보급 상자: 고철 +${sc} · 젬 +5`);
 }
 let enhBusy = false;
@@ -742,20 +925,21 @@ function doEnhance() {
   }, 900);
 }
 
-/* 오프라인 보상 */
+/* 접속하지 않은 동안: 생산 건물에 자원이 쌓이고 건설이 끝남 */
 function checkOffline(force) {
-  const away = (now() - S.lastSeen) / 1000;
-  if (!force && away < 60) return;
-  const secs = Math.min(away, 8 * 3600);
-  const gf = prodBase() / 60 * secs * 0.5, gs = yardProd() / 60 * secs * 0.5;
+  const away = Math.min((now() - S.lastSeen) / 1000, 8 * 3600);
   S.lastSeen = now();
-  if (gf < 1) return;
-  const scoutLine = scoutDone() ? `<div class="sub" style="color:var(--cyan)">정찰대가 귀환해 기지에서 대기 중입니다</div>` : "";
-  showModal({ title: "밤사이 생산된 자원", html: `<img class="mimg" src="${A("fac-generator")}" alt=""><div class="sub">${hhmm(secs * 1000)} 동안 50% 효율로 가동했습니다${away > 8 * 3600 ? " (최대 8시간)" : ""}</div>
-      <div class="rlist">${rw("fuel", gf)}${gs >= 1 ? rw("scrap", gs) : ""}</div>${scoutLine}`,
+  if (!force && away < 60) return;
+  const before = S.b.map(b => b.lv);
+  tickEconomy(away);
+  const done = S.b.filter((b, i) => b.lv > before[i]).map(b => BT[b.t].name), tot = accTotals();
+  if (tot.fuel + tot.scrap < 1 && !done.length) return;
+  showModal({ title: "기지 보고", html: `<img class="mimg" src="${A("fac-hq")}" alt=""><div class="sub">${hhmm(away * 1000)} 동안 기지가 가동됐습니다</div>
+      ${done.length ? `<div class="sub" style="color:var(--green)">건설 완료: ${done.join(", ")}</div>` : ""}
+      <div class="rlist">${rw("fuel", tot.fuel)}${tot.scrap >= 1 ? rw("scrap", tot.scrap) : ""}</div>${scoutDone() ? `<div class="sub" style="color:var(--cyan)">정찰대가 귀환해 대기 중입니다</div>` : ""}`,
     buttons: [
-      { label: `2배로 받기 ${capTxt("offline")}`, cls: "ad", disabled: rvLeft("offline") <= 0, on: () => { closeModal(); watchAd("offline", () => { S.fuel += gf * 2; S.scrap += gs * 2; toast(`연료 +${fmt(gf * 2)}${gs >= 1 ? ` · 고철 +${fmt(gs * 2)}` : ""}`); }); } },
-      { label: "그냥 받기", on: () => { closeModal(); S.fuel += gf; S.scrap += gs; save(); renderAll(); } }
+      { label: `전체 2배 수집 ${capTxt("offline")}`, cls: "ad", disabled: rvLeft("offline") <= 0 || tot.fuel + tot.scrap < 1, on: () => { closeModal(); watchAd("offline", () => collectAll(2)); } },
+      { label: "전체 수집", on: () => { closeModal(); collectAll(1); } }
     ] });
 }
 
@@ -864,7 +1048,10 @@ const ZT = {
   armored:  { spr: ["zombie-armored"], hp: 2.6, spd: [30, 38], r: [13, 14], dps: 18, xp: 3, armor: true, col: "#8a8f86" },
   splitter: { spr: ["zombie-splitter"], hp: 2.2, spd: [36, 44], r: [14, 15], dps: 14, xp: 2, split: true, col: "#b18ae0" },
   elite:    { spr: ["zombie-elite"], hp: 14, spd: [32, 32], r: [18, 18], dps: 25, xp: 10, heavy: true, col: "#b18ae0" },
-  boss:     { spr: ["zombie-boss"], hp: 170, spd: [24, 24], r: [34, 34], dps: 45, xp: 30, heavy: true, col: "#e06a4a" }
+  butcher:  { spr: ["zombie-brute"], hp: 45, spd: [32, 32], r: [28, 28], dps: 40, xp: 20, heavy: true, mid: true, col: "#8fbf55", name: "도살자", tip: "돌진과 내려찍기. 붉은 경로선을 피하세요", pats: [["dash", "slam", "dash"], ["dash", "slam", "summon", "dash"]] },
+  plague:   { spr: ["zombie-bloater"], hp: 40, spd: [28, 28], r: [30, 30], dps: 30, xp: 20, heavy: true, mid: true, bomb: true, col: "#b6ff5a", name: "역병 모체", tip: "산성 탄막과 자폭 좀비 소환. 죽을 때 크게 터집니다", summon: "bloater", pats: [["barrage", "summon"], ["barrage", "summon", "barrage"]] },
+  colossus: { spr: ["zombie-armored"], hp: 55, spd: [26, 26], r: [30, 30], dps: 45, xp: 25, heavy: true, mid: true, armor: true, col: "#8a8f86", name: "철갑 거인", tip: "두꺼운 장갑. 철갑탄·폭발로 상대하세요", summon: "armored", pats: [["quake", "dash", "slam"], ["quake", "dash", "quake", "summon"]] },
+  boss:     { name: "거대 변이체", pats: [["slam", "barrage", "summon", "dash"], ["dash", "barrage", "quake", "slam", "summon"], ["dash", "spiral", "quake", "barrage", "dash"]], spr: ["zombie-boss"], hp: 170, spd: [24, 24], r: [34, 34], dps: 45, xp: 30, heavy: true, col: "#e06a4a" }
 };
 const NEW_TYPE = { 2: "runner", 3: "brute", 4: "bloater", 5: "spitter", 6: "armored", 7: "splitter" };
 const TYPE_NAME = { runner: "질주 좀비", brute: "거구 좀비", bloater: "자폭 좀비", spitter: "산성 좀비", armored: "장갑 좀비", splitter: "분열 좀비" };
@@ -882,25 +1069,19 @@ function resize() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   makeGround();
 }
+const GT = 480; // 무한 맵 바닥 타일 크기(이음새 없이 반복)
 function makeGround() {
-  ground = document.createElement("canvas"); ground.width = Math.round(W * DPR); ground.height = Math.round(H * DPR);
+  ground = document.createElement("canvas"); ground.width = Math.round(GT * DPR); ground.height = Math.round(GT * DPR);
   const g = ground.getContext("2d"); g.scale(DPR, DPR);
-  g.fillStyle = "#22251b"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#2a2d23"; g.fillRect(W * .16, 0, W * .68, H);
-  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? "0,0,0" : "70,80,50"},${rnd(.06, .16)})`; g.beginPath(); g.ellipse(rnd(0, W), rnd(0, H), rnd(10, 60), rnd(6, 30), rnd(0, 3), 0, 7); g.fill(); }
+  let seed = 7; const sr = (a, b) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
+  const wrap = f => { for (const dx of [-GT, 0, GT]) for (const dy of [-GT, 0, GT]) { g.save(); g.translate(dx, dy); f(); g.restore(); } };
+  g.fillStyle = "#262a1e"; g.fillRect(0, 0, GT, GT);
+  for (let i = 0; i < 60; i++) { const x = sr(0, GT), y = sr(0, GT), rx = sr(14, 70), ry = sr(8, 34), r = sr(0, 3), c = sr(0, 1) < .5 ? `rgba(0,0,0,${sr(.06, .16)})` : `rgba(80,90,55,${sr(.06, .16)})`; wrap(() => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, 7); g.fill(); }); }
   g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 1;
-  for (let i = 0; i < 18; i++) { let x = rnd(0, W), y = rnd(0, H); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rnd(-22, 22); y += rnd(-22, 22); g.lineTo(x, y); } g.stroke(); }
-  g.fillStyle = "rgba(242,165,22,.22)";
-  for (let y = 0; y < H; y += 46) g.fillRect(W / 2 - 3, y, 6, 24);
-  g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(W * .16, 0, 3, H); g.fillRect(W * .84 - 3, 0, 3, H);
-  for (let i = 0; i < 10; i++) {
-    const x = Math.random() < .5 ? rnd(4, W * .14) : rnd(W * .86, W - 4), y = rnd(0, H);
-    g.save(); g.translate(x, y); g.rotate(rnd(0, 3));
-    g.fillStyle = ["#7a5038", "#5a5e52", "#3a3d30"][i % 3]; g.fillRect(-8, -5, rnd(10, 20), rnd(6, 10));
-    g.strokeStyle = "#14170f"; g.lineWidth = 1.5; g.strokeRect(-8, -5, 14, 8); g.restore();
-  }
-  g.fillStyle = "#8b7d55"; g.strokeStyle = "#14170f";
-  for (let i = 0; i < 4; i++) { const x = i % 2 ? W - 22 : 22, y = H * (0.3 + i * .16); for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x + (k - 1) * 9, y + (k === 1 ? -5 : 0), 7, 4, 0, 0, 7); g.fill(); g.stroke(); } }
+  for (let i = 0; i < 22; i++) { const pts = [[sr(0, GT), sr(0, GT)]]; for (let k = 0; k < 5; k++) pts.push([pts[k][0] + sr(-22, 22), pts[k][1] + sr(-22, 22)]); wrap(() => { g.beginPath(); g.moveTo(...pts[0]); pts.forEach(q => g.lineTo(...q)); g.stroke(); }); }
+  for (let i = 0; i < 14; i++) { const x = sr(0, GT), y = sr(0, GT), r = sr(0, 3), w = sr(10, 22), h = sr(6, 10), c = ["#7a5038", "#5a5e52", "#3a3d30"][i % 3]; wrap(() => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = c; g.fillRect(-8, -5, w, h); g.strokeStyle = "#14170f"; g.lineWidth = 1.5; g.strokeRect(-8, -5, w, h); g.restore(); }); }
+  for (let i = 0; i < 5; i++) { const x = sr(0, GT), y = sr(0, GT); wrap(() => { g.fillStyle = "#8b7d55"; g.strokeStyle = "#14170f"; g.lineWidth = 1; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x + (k - 1) * 9, y + (k === 1 ? -5 : 0), 7, 4, 0, 0, 7); g.fill(); g.stroke(); } }); }
+  for (let i = 0; i < 4; i++) { const x = sr(0, GT), y = sr(0, GT), a = sr(0, 3); wrap(() => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = "rgba(242,165,22,.18)"; for (let k = -2; k <= 2; k++) g.fillRect(k * 40 - 12, -3, 24, 6); g.restore(); }); }
 }
 
 function startRun() {
@@ -912,7 +1093,7 @@ function startRun() {
   const mh = maxHpBase() * trainHp();
   R = {
     t: 0, dur: 180, wave: 1, kills: 0, lvl: 1, xp: 0, need: 3, combo: 0, comboT: 0, bestCombo: 0, stop: 0,
-    x: W / 2, y: H * 0.62, hp: mh, maxHp: mh, inv: 0, hitT: 0, bodyAng: 0,
+    x: 0, y: 0, hp: mh, maxHp: mh, inv: 0, hitT: 0, bodyAng: 0,
     dmg: wDmg() * trainDmg() * 0.75 * (trial ? 2.5 : 1), trial, strikes: boost ? 1 : 0,
     st: { dmgMul: 1, rateMul: 1, multi: 0, pierce: trial ? 3 : 0, critC: .1, critD: 2, armorPen: 0, explMul: 1, area: 1, elecMul: 1, chain: 0, burn: 0, fireMul: 1,
       slow: 0, regen: 0, speed: 1, magnet: 1, taken: 1, healMul: 1, berserk: false, gamble: false, cd: 1, drain: 0, extra: 0, luck: 1, enemyHp: 1 },
@@ -943,23 +1124,25 @@ function updateSyn() { for (const t in TAGS) R.syn[t] = tierOf(t); }
 
 function spawnZ(kind, px, py, small) {
   const T = ZT[kind]; let x, y; const side = Math.random();
-  if (side < .55) { x = rnd(0, W); y = -30; } else if (side < .75) { x = -30; y = rnd(0, H * .8); } else if (side < .95) { x = W + 30; y = rnd(0, H * .8); } else { x = rnd(0, W); y = H + 30; }
+  const vx = R.x - W / 2, vy = R.y - H / 2, m = 40;
+  if (side < .3) { x = rnd(vx, vx + W); y = vy - m; } else if (side < .5) { x = rnd(vx, vx + W); y = vy + H + m; } else if (side < .75) { x = vx - m; y = rnd(vy, vy + H); } else { x = vx + W + m; y = rnd(vy, vy + H); }
   if (px != null) { x = px; y = py; }
-  if (kind === "boss") { x = W / 2; y = -50; }
+  if (kind === "boss" || T.mid) { x = R.x + rnd(-60, 60); y = R.y - H / 2 - 70; }
   const hp = hp0() * T.hp * (small ? .3 : 1);
   const z = { x, y, kx: 0, ky: 0, flash: 0, wob: rnd(0, 6), kind, T, spr: T.spr[Math.random() * T.spr.length | 0], hp, max: hp,
     r: rnd(T.r[0], T.r[1]) * (small ? .65 : 1), spd: rnd(T.spd[0], T.spd[1]) * (small ? 1.4 : 1) + R.wave * 1.5, dps: T.dps * scale(),
-    burn: 0, burnDps: 0, slowT: 0, wet: 0, oil: 0, cd: rnd(1, 2.2), cd2: 6, armor: T.armor ? 5 + R.wave * 3 : 0, small };
+    burn: 0, burnDps: 0, slowT: 0, wet: 0, oil: 0, cd: rnd(1, 2.2), cd2: 6, armor: T.armor ? (5 + R.wave * 3) * (T.mid ? 1.6 : 1) : 0, small };
+  if (T.pats) Object.assign(z, { ph: 1, patT: 2.5, spiral: 0, spA: 0, spCd: 0, ring2: 0, last: "" });
   R.zs.push(z); return z;
 }
 function horde() {
-  const n = 10 + R.wave * 3, side = Math.floor(Math.random() * 3);
+  const n = 10 + R.wave * 3, side = Math.floor(Math.random() * 4), vx = R.x - W / 2, vy = R.y - H / 2;
   for (let i = 0; i < n; i++) {
-    const x = side === 0 ? rnd(W * .15, W * .85) : side === 1 ? -20 - rnd(0, 40) : W + 20 + rnd(0, 40);
-    const y = side === 0 ? -20 - rnd(0, 60) : rnd(60, H * .6);
+    const x = side === 0 || side === 3 ? rnd(vx + W * .1, vx + W * .9) : side === 1 ? vx - 20 - rnd(0, 50) : vx + W + 20 + rnd(0, 50);
+    const y = side === 0 ? vy - 20 - rnd(0, 60) : side === 3 ? vy + H + 20 + rnd(0, 60) : rnd(vy + H * .1, vy + H * .9);
     spawnZ(R.wave >= 4 && Math.random() < .5 ? pickType() : "walker", x, y);
   }
-  banner(side === 0 ? "좀비 떼 접근!" : side === 1 ? "왼쪽에서 좀비 떼!" : "오른쪽에서 좀비 떼!");
+  banner(["위에서 좀비 떼!", "왼쪽에서 좀비 떼!", "오른쪽에서 좀비 떼!", "뒤에서 좀비 떼!"][side]);
 }
 function burst(x, y, col, n, sp = 140, life = .5, size = 3) {
   for (let i = 0; i < n && R.ps.length < 600; i++) { const a = rnd(0, 6.283), s = rnd(sp * .3, sp); R.ps.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(life * .5, life), max: life, col, size: rnd(size * .6, size * 1.3) }); }
@@ -992,8 +1175,9 @@ function hurt(z, amt, show, crit, dt) {
   if (z.hp <= 0) killZ(z);
 }
 function zBomb(z) {
-  boom(z.x, z.y, 75, pdmg() * 3, 7, "#9be04a", true);
-  if (Math.hypot(R.x - z.x, R.y - z.y) < 92 && R.inv <= 0) { R.hp -= 22 * scale() * R.st.taken; R.hitT = .2; sfx("hit"); }
+  const br = z.T.mid ? 140 : 75;
+  boom(z.x, z.y, br, pdmg() * 3, z.T.mid ? 14 : 7, "#9be04a", true);
+  if (Math.hypot(R.x - z.x, R.y - z.y) < br + 17 && R.inv <= 0) { R.hp -= (z.T.mid ? 40 : 22) * scale() * R.st.taken; R.hitT = .2; sfx("hit"); }
 }
 function killZ(z) {
   z.dead = true; R.kills++; sfx("kill");
@@ -1004,7 +1188,8 @@ function killZ(z) {
   burst(z.x, z.y, z.T.col, big ? 26 : 9, big ? 240 : 150, .5, big ? 5 : 3);
   R.fx.push({ type: "stain", x: z.x, y: z.y, r: z.r * 1.1, t: 0, life: 4, col: z.kind === "elite" || z.kind === "splitter" ? "#3e2a58" : z.kind === "boss" || z.kind === "runner" ? "#4e1f15" : "#3d5226" });
   R.orbs.push({ x: z.x, y: z.y, v: Math.max(1, Math.round(z.T.xp * (z.small ? .5 : 1))) });
-  if (z.kind === "elite") R.crates.push({ x: z.x, y: z.y, t: 0 });
+  if (z.kind === "elite" || z.T.mid) R.crates.push({ x: z.x, y: z.y, t: 0 });
+  if (z.T.mid) { R.crateScrap += 20; banner(z.T.name + " 처치!"); R.stop = .15; R.eb = []; }
   if (z.T.bomb) zBomb(z);
   if (z.T.split && !z.small) for (let i = 0; i < 3; i++) spawnZ("splitter", z.x + rnd(-12, 12), z.y + rnd(-12, 12), true);
   if (z.burn > 0 && (R.syn.fi >= 2 || z.oil > 0)) boom(z.x, z.y, (z.oil > 0 ? 55 : 45) * area(), pdmg() * 2 * R.st.fireMul, 2, "#ff8a3a", true);
@@ -1013,7 +1198,7 @@ function killZ(z) {
 function airstrike() {
   if (R.strikes <= 0) return; R.strikes--; $("#strike").hidden = R.strikes <= 0;
   banner("폭격 개시"); R.shake = 16;
-  for (let i = 0; i < 14; i++) R.fx.push({ type: "boom", x: rnd(20, W - 20), y: rnd(60, H - 20), r: 80, t: -i * .05, life: .5 });
+  for (let i = 0; i < 14; i++) R.fx.push({ type: "boom", x: R.x + rnd(-W / 2 + 20, W / 2 - 20), y: R.y + rnd(-H / 2 + 60, H / 2 - 20), r: 80, t: -i * .05, life: .5 });
   for (const z of R.zs) hurt(z, z.T.heavy ? z.max * 0.3 : 1e9);
 }
 function nearest(range, from) {
@@ -1033,8 +1218,9 @@ function bossPattern(z, p) {
     if (ph >= 2) for (let i = 0; i < 2; i++) R.fx.push({ type: "warn", x: R.x + rnd(-120, 120), y: R.y + rnd(-120, 120), r: 75, t: -.3, life: 1.1, dmg: 30 * scale() });
   } else if (p === "barrage") { ring(z, 12 + ph * 4, rnd(0, 1)); if (ph >= 2) z.ring2 = .45; banner("산성 탄막"); }
   else if (p === "summon") {
-    for (let i = 0; i < 4 + ph * 2; i++) spawnZ("runner", z.x + rnd(-50, 50), z.y + rnd(-20, 40));
-    if (ph >= 2) for (let i = 0; i < 2; i++) spawnZ("bloater", z.x + rnd(-50, 50), z.y + rnd(0, 40));
+    if (z.T.mid) { for (let i = 0; i < 3 + ph; i++) spawnZ(z.T.summon || "runner", z.x + rnd(-60, 60), z.y + rnd(-40, 40)); }
+    else { for (let i = 0; i < 4 + ph * 2; i++) spawnZ("runner", z.x + rnd(-50, 50), z.y + rnd(-20, 40));
+    if (ph >= 2) for (let i = 0; i < 2; i++) spawnZ("bloater", z.x + rnd(-50, 50), z.y + rnd(0, 40)); }
     banner("좀비 소환");
   } else if (p === "dash") {
     const v = 480 + ph * 60, dur = Math.min(1.1, Math.hypot(R.x - z.x, R.y - z.y) / v + .25);
@@ -1047,12 +1233,12 @@ function bossPattern(z, p) {
   } else if (p === "spiral") { z.spiral = 2.8; banner("광폭 탄막"); }
 }
 function bossAI(z, dt) {
-  const hr = z.hp / z.max, ph = hr < .3 ? 3 : hr < .6 ? 2 : 1;
+  const hr = z.hp / z.max, ph = z.T.mid ? (hr < .5 ? 2 : 1) : hr < .3 ? 3 : hr < .6 ? 2 : 1;
   if (ph > z.ph) {
     z.ph = ph; z.spd *= 1.25; z.dash = null; R.shake = 16; sfx("boom");
-    banner(ph === 2 ? "보스 분노!" : "보스 광폭화!");
+    banner(z.T.mid ? z.T.name + " 분노!" : ph === 2 ? "보스 분노!" : "보스 광폭화!");
     R.fx.push({ type: "boom", x: z.x, y: z.y, r: 120, t: 0, life: .6, col: "#e0442e" });
-    ring(z, 24, 0); for (let i = 0; i < 6; i++) spawnZ("runner", z.x + rnd(-60, 60), z.y + rnd(-30, 50));
+    ring(z, z.T.mid ? 14 : 24, 0); if (!z.T.mid) for (let i = 0; i < 6; i++) spawnZ("runner", z.x + rnd(-60, 60), z.y + rnd(-30, 50));
   }
   if (z.ring2 > 0 && (z.ring2 -= dt) <= 0) ring(z, 12 + ph * 4, .13);
   if (z.spiral > 0) { z.spiral -= dt; z.spA += dt * 3.2; z.spCd -= dt; if (z.spCd <= 0) { z.spCd = .1; for (let k = 0; k < 3; k++) acid(z.x, z.y, z.spA + k * 2.094, 150, 10 * scale()); } }
@@ -1064,13 +1250,13 @@ function bossAI(z, dt) {
       if (R.ps.length < 600) R.ps.push({ x: z.x + rnd(-z.r, z.r), y: z.y + rnd(-z.r, z.r), vx: 0, vy: 0, life: .4, max: .4, col: "#8c3a2a", size: 6, smoke: true });
       if (!ds.hit && Math.hypot(R.x - z.x, R.y - z.y) < z.r + 18 && R.inv <= 0) { ds.hit = true; R.hp -= 45 * scale() * R.st.taken; R.hitT = .3; R.shake = 14; sfx("hit"); }
       for (const o of R.zs) if (o !== z && !o.T.heavy && Math.hypot(o.x - z.x, o.y - z.y) < z.r + o.r) { o.kx += ds.vx * .8; o.ky += ds.vy * .8; }
-      if (ds.t <= 0) { z.dash = null; z.x = clamp(z.x, 20, W - 20); z.y = clamp(z.y, 40, H - 20); R.fx.push({ type: "boom", x: z.x, y: z.y, r: 60, t: 0, life: .35, col: "#8c3a2a" }); }
+      if (ds.t <= 0) { z.dash = null; R.fx.push({ type: "boom", x: z.x, y: z.y, r: 60, t: 0, life: .35, col: "#8c3a2a" }); }
     }
     return true;
   }
   z.patT -= dt * (ph === 1 ? 1 : ph === 2 ? 1.35 : 1.75);
   if (z.patT <= 0) {
-    const pats = ph === 1 ? ["slam", "barrage", "summon", "dash"] : ph === 2 ? ["dash", "barrage", "quake", "slam", "summon"] : ["dash", "spiral", "quake", "barrage", "dash"];
+    const pats = z.T.pats[ph - 1];
     let p; do p = pats[Math.random() * pats.length | 0]; while (p === z.last && Math.random() < .8);
     z.last = p; z.patT = 2.6; bossPattern(z, p);
   }
@@ -1121,7 +1307,9 @@ function step(dt) {
   }
   if (R.t >= R.dur && (!R.bossSpawned || R.bossKilled)) { endRun(true); return; }
   const wt = R.t - (R.wave - 1) * 18;
-  if (wt >= 9 && !R.eliteDone[R.wave] && R.wave < 10) { R.eliteDone[R.wave] = 1; const z = spawnZ("elite"); if (R.wave === 5 || R.wave === 8) { z.r = 26; z.hp *= 3; z.max = z.hp; z.dps = 35 * scale(); banner("변이 돌격병 출현"); } }
+  const MID = { 3: "butcher", 6: "plague", 8: "colossus" };
+  if (wt >= 9 && !R.eliteDone[R.wave] && MID[R.wave]) { R.eliteDone[R.wave] = 1; const k = MID[R.wave]; spawnZ(k); banner("중간보스: " + ZT[k].name); toast(ZT[k].name + ": " + ZT[k].tip); R.shake = 10; sfx("boom"); }
+  if (wt >= 9 && !R.eliteDone[R.wave] && R.wave < 10) { R.eliteDone[R.wave] = 1; const z = spawnZ("elite"); if (R.wave === 5) { z.r = 26; z.hp *= 3; z.max = z.hp; z.dps = 35 * scale(); banner("변이 돌격병 출현"); } }
   if (wt >= (R.wave === 1 ? 1.2 : 4) && !R.hordeDone[R.wave] && R.wave < 10) { R.hordeDone[R.wave] = 1; horde(); }
   if (R.wave === 10 && !R.bossSpawned) { R.bossSpawned = true; const bz = spawnZ("boss"); Object.assign(bz, { ph: 1, patT: 2.5, spiral: 0, spA: 0, spCd: 0, ring2: 0, last: "" }); banner("경고: 거대 변이체"); toast("보스는 체력 60%·30%에서 분노합니다. 바닥의 붉은 표시를 피하세요"); }
   R.spawnAcc += dt * (1.8 + R.wave * .95);
@@ -1134,7 +1322,7 @@ function step(dt) {
   if (R.joy && R.joy.cx != null) { const dx = R.joy.cx - R.joy.ox, dy = R.joy.cy - R.joy.oy, d = Math.hypot(dx, dy); if (d > 6) { const m = Math.min(1, d / 45); mx = dx / d * m; my = dy / d * m; } }
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
   const sp = 155 * st.speed;
-  R.x = clamp(R.x + mx * sp * dt, 20, W - 20); R.y = clamp(R.y + my * sp * dt, 70, H - 24);
+  R.x += mx * sp * dt; R.y += my * sp * dt;
   if (ml > .1) { const ta = Math.atan2(my, mx) + Math.PI / 2; R.bodyAng += angDiff(ta, R.bodyAng) * Math.min(1, dt * 10); }
   R.inv -= dt; R.hitT -= dt; R.comboT -= dt; if (R.comboT <= 0) R.combo = 0;
   if (st.regen) R.hp = Math.min(R.maxHp, R.hp + st.regen * st.healMul * dt);
@@ -1143,7 +1331,7 @@ function step(dt) {
   // 좀비
   for (const z of R.zs) {
     if (z.dead) continue;
-    if (z.kind === "boss" && bossAI(z, dt)) { z.flash -= dt; z.wob += dt * 8; continue; }
+    if (z.T.pats && bossAI(z, dt)) { z.flash -= dt; z.wob += dt * 8; continue; }
     const dx = R.x - z.x, dy = R.y - z.y, d = Math.hypot(dx, dy) || 1, reach = z.r + 17;
     const spd = z.spd * (z.slowT > 0 ? 1 - Math.min(.7, st.slow) : 1); z.slowT -= dt;
     if (z.T.ranged && d < 210 && d > 70) {
@@ -1194,7 +1382,7 @@ function step(dt) {
       }
     }
   }
-  R.bs = R.bs.filter(b => b.life > 0 && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20);
+  R.bs = R.bs.filter(b => b.life > 0 && Math.abs(b.x - R.x) < W / 2 + 40 && Math.abs(b.y - R.y) < H / 2 + 40);
 
   // 보조 무기
   const cm = cdm();
@@ -1242,11 +1430,16 @@ function step(dt) {
     if (e.t > 3) e.done = true;
   }
   R.eb = R.eb.filter(e => !e.done);
-  R.zs = R.zs.filter(z => !z.dead && z.x > -120 && z.x < W + 120 && z.y > -140 && z.y < H + 120);
+  { const lim = Math.max(W, H) * 1.3;
+    for (const z of R.zs) { if (z.dead || !z.T.heavy) continue; const dx = z.x - R.x, dy = z.y - R.y, d = Math.hypot(dx, dy); if (d > lim) { z.x = R.x + dx / d * lim * .6; z.y = R.y + dy / d * lim * .6; } }
+    R.zs = R.zs.filter(z => !z.dead && (z.T.heavy || (z.x - R.x) ** 2 + (z.y - R.y) ** 2 < lim * lim));
+    R.orbs = R.orbs.filter(o => (o.x - R.x) ** 2 + (o.y - R.y) ** 2 < 4 * lim * lim);
+    R.barrels = R.barrels.filter(b => (b.x - R.x) ** 2 + (b.y - R.y) ** 2 < lim * lim);
+    R.mines = R.mines.filter(m => (m.x - R.x) ** 2 + (m.y - R.y) ** 2 < lim * lim); }
 
   // 폭발 드럼통
   R.barrelCd -= dt;
-  if (R.barrelCd <= 0 && R.barrels.length < 4) { R.barrelCd = rnd(3.5, 6); R.barrels.push({ x: rnd(W * .2, W * .8), y: rnd(90, H * .55), fuse: -1, t: 0 }); }
+  if (R.barrelCd <= 0 && R.barrels.length < 4) { R.barrelCd = rnd(3.5, 6); const a = rnd(0, 6.283), d = rnd(110, Math.min(W, H) * .45); R.barrels.push({ x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d, fuse: -1, t: 0 }); }
   for (const br of R.barrels) {
     br.t += dt;
     if (br.fuse < 0) for (const b of R.bs) if ((b.x - br.x) ** 2 + (b.y - br.y) ** 2 < 196) { br.fuse = .01; b.life = 0; break; }
@@ -1304,7 +1497,9 @@ function drawBolt(pts, alpha) {
 function draw() {
   ctx.save();
   if (R.shake > 0) ctx.translate(rnd(-R.shake, R.shake), rnd(-R.shake, R.shake));
-  ctx.drawImage(ground, 0, 0, W, H);
+  const camX = Math.round(R.x - W / 2), camY = Math.round(R.y - H / 2);
+  ctx.translate(-camX, -camY);
+  for (let x = Math.floor(camX / GT) * GT; x < camX + W; x += GT) for (let y = Math.floor(camY / GT) * GT; y < camY + H; y += GT) ctx.drawImage(ground, x, y, GT, GT);
   for (const f of R.fx) if (f.type === "stain") { ctx.globalAlpha = .55 * (1 - f.t / f.life); ctx.fillStyle = f.col; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * .7, f.x % 3, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   for (const pl of R.pools) { const a = Math.min(1, (pl.life - pl.t) / 1.2); ctx.globalAlpha = .55 * a; ctx.fillStyle = "#14110a"; ctx.beginPath(); ctx.ellipse(pl.x, pl.y, pl.r, pl.r * .75, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .25 * a; ctx.strokeStyle = "#c08aff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(pl.x - 4, pl.y - 3, pl.r * .6, pl.r * .4, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -1328,7 +1523,7 @@ function draw() {
   for (const z of R.zs) {
     const a = Math.atan2(R.y - z.y, R.x - z.x), sp = SPR[z.spr];
     ctx.fillStyle = "#0006"; ctx.beginPath(); ctx.ellipse(z.x + 3, z.y + 4, z.r * 1.05, z.r * .9, 0, 0, 7); ctx.fill();
-    if (z.kind === "boss" && z.ph >= 2) { ctx.fillStyle = `rgba(224,68,46,${.18 + Math.sin(R.t * 10) * .08 + (z.ph - 2) * .12})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 1.7, 0, 7); ctx.fill(); }
+    if ((z.kind === "boss" || z.T.mid) && z.ph >= 2) { ctx.fillStyle = `rgba(224,68,46,${.18 + Math.sin(R.t * 10) * .08 + (z.ph - 2) * .12})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 1.7, 0, 7); ctx.fill(); }
     if (sp) {
       const size = z.r * (z.kind === "boss" ? 3.2 : 2.9);
       ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(a + Math.sin(z.wob) * .09);
@@ -1337,7 +1532,7 @@ function draw() {
     if (z.wet > 0) { ctx.fillStyle = "rgba(90,170,255,.3)"; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * .9, 0, 7); ctx.fill(); }
     if (z.oil > 0) { ctx.fillStyle = "rgba(20,16,8,.45)"; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * .9, 0, 7); ctx.fill(); }
     if (z.slowT > 0) { ctx.fillStyle = "rgba(127,200,255,.25)"; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill(); }
-    if ((z.T.heavy || z.armor) && z.kind !== "boss" && z.hp < z.max) { const bw = z.r * 2; ctx.fillStyle = "#000a"; ctx.fillRect(z.x - bw / 2, z.y - z.r - 9, bw, 3.5); ctx.fillStyle = z.kind === "elite" ? "#b18ae0" : z.armor ? "#9aa094" : "#e0442e"; ctx.fillRect(z.x - bw / 2, z.y - z.r - 9, bw * z.hp / z.max, 3.5); }
+    if ((z.T.heavy || z.armor) && !z.T.pats && z.hp < z.max) { const bw = z.r * 2; ctx.fillStyle = "#000a"; ctx.fillRect(z.x - bw / 2, z.y - z.r - 9, bw, 3.5); ctx.fillStyle = z.kind === "elite" ? "#b18ae0" : z.armor ? "#9aa094" : "#e0442e"; ctx.fillRect(z.x - bw / 2, z.y - z.r - 9, bw * z.hp / z.max, 3.5); }
   }
   // 적 투사체
   for (const e of R.eb) { ctx.fillStyle = "rgba(182,255,90,.3)"; ctx.beginPath(); ctx.arc(e.x, e.y, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#b6ff5a"; ctx.strokeStyle = "#2a4a10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(e.x, e.y, 5, 0, 7); ctx.fill(); ctx.stroke(); }
@@ -1372,7 +1567,7 @@ function draw() {
   ctx.textAlign = "center";
   for (const t of R.txt) { ctx.globalAlpha = clamp(t.life / .6, 0, 1); ctx.font = t.crit ? "700 19px 'Chakra Petch', monospace" : "700 13px 'Chakra Petch', monospace"; ctx.fillStyle = "#000"; ctx.fillText(t.v + (t.crit ? "!" : ""), t.x + 1.5, t.y + 1.5); ctx.fillStyle = t.crit ? "#ffd24a" : "#fff1c2"; ctx.fillText(t.v + (t.crit ? "!" : ""), t.x, t.y); }
   ctx.globalAlpha = 1;
-  const boss = R.zs.find(z => z.kind === "boss");
+  const boss = R.zs.find(z => z.kind === "boss") || R.zs.find(z => z.T.mid);
   ctx.restore();
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
   vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
@@ -1386,7 +1581,14 @@ function draw() {
     ctx.fillStyle = "#000a"; ctx.fillRect(-60, 22, 60, 3); ctx.fillStyle = "#f2a516"; ctx.fillRect(-60, 22, 60 * clamp(R.comboT / 1.6, 0, 1), 3);
     ctx.restore();
   }
-  if (boss) { const bw = W - 32; ctx.fillStyle = "#000b"; ctx.fillRect(16, H - 30, bw, 12); ctx.fillStyle = boss.ph >= 3 ? "#ff2a1a" : boss.ph === 2 ? "#ff6a3a" : "#e0442e"; ctx.fillRect(16, H - 30, bw * Math.max(0, boss.hp) / boss.max, 12); ctx.fillStyle = "#fff"; ctx.fillRect(16 + bw * .6 - 1, H - 32, 2, 16); ctx.fillRect(16 + bw * .3 - 1, H - 32, 2, 16); ctx.font = "700 11px 'Noto Sans KR', sans-serif"; ctx.textAlign = "left"; ctx.fillText("거대 변이체" + (boss.ph === 2 ? " · 분노" : boss.ph >= 3 ? " · 광폭화" : ""), 18, H - 34); }
+  if (boss) {
+    const bw = W - 32, isB = boss.kind === "boss";
+    ctx.fillStyle = "#000b"; ctx.fillRect(16, H - 30, bw, 12);
+    ctx.fillStyle = boss.ph >= 3 ? "#ff2a1a" : boss.ph === 2 ? "#ff6a3a" : isB ? "#e0442e" : "#c08aff"; ctx.fillRect(16, H - 30, bw * Math.max(0, boss.hp) / boss.max, 12);
+    ctx.fillStyle = "#fff"; for (const m of isB ? [.6, .3] : [.5]) ctx.fillRect(16 + bw * m - 1, H - 32, 2, 16);
+    ctx.font = "700 11px 'Noto Sans KR', sans-serif"; ctx.textAlign = "left";
+    ctx.fillText((isB ? "" : "중간보스 · ") + boss.T.name + (boss.ph === 2 ? " · 분노" : boss.ph >= 3 ? " · 광폭화" : ""), 18, H - 34);
+  }
   if (R.hitT > 0) { ctx.fillStyle = "rgba(224,68,46,.18)"; ctx.fillRect(0, 0, W, H); }
   if (R.joy && R.joy.cx != null) { ctx.strokeStyle = "#ffffff40"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(R.joy.ox, R.joy.oy, 45, 0, 7); ctx.stroke(); const dx = R.joy.cx - R.joy.ox, dy = R.joy.cy - R.joy.oy, d = Math.min(45, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); ctx.fillStyle = "#ffffff50"; ctx.beginPath(); ctx.arc(R.joy.ox + Math.cos(a) * d, R.joy.oy + Math.sin(a) * d, 18, 0, 7); ctx.fill(); }
 }
@@ -1510,7 +1712,7 @@ function endRun(win) {
   const fuel = P * (win ? 10 : R.wave >= 5 ? 6 : 3);
   const scrap = Math.round((win ? 35 : R.wave >= 5 ? 20 : 8) + R.kills / 20 + R.crateScrap + (R.bossKilled ? 50 : 0));
   const wave = R.wave, prevBest = S.best; S.best = Math.max(S.best, win ? 10 : wave);
-  const give = mult => { sfx("coin"); S.fuel += fuel * mult; S.scrap += scrap * mult; save(); $("#run").hidden = true; R = null; renderAll(); toast(`연료 +${fmt(fuel * mult)} · 고철 +${scrap * mult}`); };
+  const give = mult => { sfx("coin"); if (win) S.wins = (S.wins || 0) + 1; addRes("fuel", fuel * mult); addRes("scrap", scrap * mult); save(); pushScore(); $("#run").hidden = true; R = null; renderAll(); toast(`연료 +${fmt(fuel * mult)} · 고철 +${scrap * mult}`); };
   const build = Object.entries(R.own).map(([id, l]) => `<b class="${MOD[id].type === "c" ? "cur" : ""}">${MOD[id].ic}${MOD[id].type === "c" ? "" : l}</b>`).join("");
   showModal({ title: win ? "작전 성공" : "작전 종료",
     html: `<div class="sub">${win ? "보스 격파 · " : ""}WAVE ${wave}/10 · 처치 ${R.kills} · 최고 콤보 ${R.bestCombo}${R.bossKilled ? " · 보스 처치" : ""}</div>
@@ -1534,19 +1736,24 @@ runEl.addEventListener("pointerup", joyEnd); runEl.addEventListener("pointercanc
 addEventListener("keydown", e => { if (R) { R.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true; if (e.key === " ") airstrike(); } });
 addEventListener("keyup", e => { if (R) R.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
 $("#strike").addEventListener("click", e => { e.stopPropagation(); if (R && !R.paused) airstrike(); });
-addEventListener("resize", () => { if (R && !$("#run").hidden) { const ox = R.x / W, oy = R.y / H; resize(); R.x = ox * W; R.y = oy * H; } });
+addEventListener("resize", () => { if (R && !$("#run").hidden) resize(); });
 
 /* ================= 메인 틱 ================= */
 let prevTick = performance.now(), saveAcc = 0;
 setInterval(() => {
-  const t = performance.now(), dt = (t - prevTick) / 1000; prevTick = t;
+  const t = performance.now(), dt = Math.min(2, (t - prevTick) / 1000); prevTick = t;
   tickEconomy(dt); renderHUD();
   saveAcc += dt; if (saveAcc > 5) { saveAcc = 0; save(); }
   if (!heliVisible() && now() > S.heliAt + 20000) S.heliAt = now() + rnd(40000, 80000);
   if ($("#run").hidden && $("#modal").hidden && !enhBusy && (tab === "base" || tab === "sortie")) {
     const sig = screenSig();
     if (sig !== renderScreen._sig) { const st = $("#screen").scrollTop; renderScreen(); $("#screen").scrollTop = st; }
-    else document.querySelectorAll("#screen [data-tm]").forEach(el => { el.textContent = mmss(+el.dataset.tm - now()); });
+    else {
+      document.querySelectorAll("#screen [data-tm]").forEach(el => { el.textContent = mmss(+el.dataset.tm - now()); });
+      document.querySelectorAll("#screen .bub").forEach(el => { const b = S.b.find(x => x.id === el.dataset.id); if (b && el.lastChild) el.lastChild.nodeValue = fmt(b.acc); });
+      document.querySelectorAll("#screen .bld.uc").forEach(el => { const b = S.b.find(x => x.id === el.dataset.id), i = el.querySelector(".cons i"); if (b && b.up && i) i.style.width = clamp(1 - (b.up.end - now()) / (b.up.dur * 1000), 0, 1) * 100 + "%"; });
+    }
+    if (!pushScore._t || t - pushScore._t > 60000) { pushScore._t = t; pushScore(); }
   }
 }, 250);
 document.addEventListener("visibilitychange", () => {
@@ -1554,5 +1761,5 @@ document.addEventListener("visibilitychange", () => {
   else if ($("#run").hidden && $("#modal").hidden) checkOffline(false);
 });
 
-dayCheck(); $("#snd").textContent = S.sfx ? "소리 켬" : "소리 끔"; renderAll(); checkOffline(false);
+dayCheck(); initBase(); $("#snd").textContent = S.sfx ? "소리 켬" : "소리 끔"; renderAll(); checkOffline(false); initSocial();
 </script>
