@@ -935,8 +935,8 @@ function healP(p) { R.hp = Math.min(R.maxHp, R.hp + R.maxHp * p * R.st.healMul);
 function pdmg() { let m = R.dmg * R.st.dmgMul; if (R.st.berserk) m *= 1 + 1.5 * (1 - R.hp / R.maxHp); return m; }
 const cdm = () => R.st.cd * (R.syn.te >= 1 ? .8 : 1);
 const area = () => R.st.area * (R.syn.ex >= 1 ? 1.25 : 1);
-const scale = () => 1 + .08 * (R.wave - 1);
-function hp0() { const wt = R.t - (R.wave - 1) * 18; return 20 * Math.pow(1.3, R.wave - 1) * (1 + .4 * wt / 18) * R.st.enemyHp; }
+const scale = () => 1 + .11 * (R.wave - 1);
+function hp0() { const wt = R.t - (R.wave - 1) * 18; return 22 * Math.pow(1.42, R.wave - 1) * (1 + .5 * wt / 18) * R.st.enemyHp; }
 function tagCount(t, extra) { let n = 0; for (const id in R.own) if (R.own[id] > 0 && MOD[id].tags.includes(t)) n++; if (extra && !R.own[extra.id] && extra.tags.includes(t)) n++; return n; }
 function tierOf(t, extra) { const n = tagCount(t, extra); return TAGS[t].need.filter(x => n >= x).length; }
 function updateSyn() { for (const t in TAGS) R.syn[t] = tierOf(t); }
