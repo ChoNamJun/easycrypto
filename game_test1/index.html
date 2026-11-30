@@ -593,7 +593,7 @@ function renderScreen() {
       <div class="art"><img class="z" src="${A("zombie-b")}" alt="" style="transform:rotate(90deg)"><img class="z" src="${A("zombie-elite")}" alt="" style="width:46px;transform:rotate(90deg)"><img class="z" src="${A("zombie-boss")}" alt="" style="width:70px;transform:rotate(90deg)"><img class="z" src="${A("zombie-a")}" alt="" style="transform:rotate(90deg)"></div>
       <div class="txt">
         <div class="row"><h3>장갑차 돌파 작전</h3><span class="tag">최고 WAVE ${S.best}</span></div>
-        <div class="sub">3분 동안 10웨이브를 버티세요. 드래그(또는 WASD/방향키)로 이동하면 사격은 자동입니다. 빨간 드럼통을 쏘면 연쇄 폭발! 레벨업마다 무기·강화 카드를 고릅니다. C급 무기는 혼자선 약하지만 조합이 맞으면 판을 뒤집고, 같은 태그를 모으면 시너지가 터집니다.</div>
+        <div class="sub">10웨이브를 돌파하고 마지막 보스를 쓰러뜨리세요. 드래그(또는 WASD/방향키)로 이동하면 사격은 자동입니다. 빨간 드럼통을 쏘면 연쇄 폭발! 레벨업마다 무기·강화 카드를 고릅니다. C급 무기는 혼자선 약하지만 조합이 맞으면 판을 뒤집고, 같은 태그를 모으면 시너지가 터집니다.</div>
         <div class="sub" style="display:flex;align-items:center;gap:6px"><img class="ico" src="${IC.energy}" alt="">에너지 <b class="num" style="color:var(--green)">${S.energy}/5</b>${enT}</div>
       </div>
     </section>
@@ -864,7 +864,7 @@ const ZT = {
   armored:  { spr: ["zombie-armored"], hp: 2.6, spd: [30, 38], r: [13, 14], dps: 18, xp: 3, armor: true, col: "#8a8f86" },
   splitter: { spr: ["zombie-splitter"], hp: 2.2, spd: [36, 44], r: [14, 15], dps: 14, xp: 2, split: true, col: "#b18ae0" },
   elite:    { spr: ["zombie-elite"], hp: 14, spd: [32, 32], r: [18, 18], dps: 25, xp: 10, heavy: true, col: "#b18ae0" },
-  boss:     { spr: ["zombie-boss"], hp: 110, spd: [24, 24], r: [34, 34], dps: 45, xp: 30, heavy: true, col: "#e06a4a" }
+  boss:     { spr: ["zombie-boss"], hp: 170, spd: [24, 24], r: [34, 34], dps: 45, xp: 30, heavy: true, col: "#e06a4a" }
 };
 const NEW_TYPE = { 2: "runner", 3: "brute", 4: "bloater", 5: "spitter", 6: "armored", 7: "splitter" };
 const TYPE_NAME = { runner: "질주 좀비", brute: "거구 좀비", bloater: "자폭 좀비", spitter: "산성 좀비", armored: "장갑 좀비", splitter: "분열 좀비" };
@@ -1008,7 +1008,7 @@ function killZ(z) {
   if (z.T.bomb) zBomb(z);
   if (z.T.split && !z.small) for (let i = 0; i < 3; i++) spawnZ("splitter", z.x + rnd(-12, 12), z.y + rnd(-12, 12), true);
   if (z.burn > 0 && (R.syn.fi >= 2 || z.oil > 0)) boom(z.x, z.y, (z.oil > 0 ? 55 : 45) * area(), pdmg() * 2 * R.st.fireMul, 2, "#ff8a3a", true);
-  if (z.kind === "boss") { R.bossKilled = true; R.shake = 14; banner("BOSS 처치"); for (let i = 0; i < 5; i++) R.fx.push({ type: "boom", x: z.x + rnd(-40, 40), y: z.y + rnd(-40, 40), r: 70, t: -i * .08, life: .5 }); }
+  if (z.kind === "boss") { R.bossKilled = true; R.dur = R.t + 2.5; R.eb = []; R.shake = 14; banner("BOSS 처치"); for (let i = 0; i < 5; i++) R.fx.push({ type: "boom", x: z.x + rnd(-40, 40), y: z.y + rnd(-40, 40), r: 70, t: -i * .08, life: .5 }); }
 }
 function airstrike() {
   if (R.strikes <= 0) return; R.strikes--; $("#strike").hidden = R.strikes <= 0;
@@ -1022,6 +1022,60 @@ function nearest(range, from) {
   return best;
 }
 function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
+
+/* ---------- 보스 패턴: 체력 60% 분노, 30% 광폭화 ---------- */
+function acid(x, y, a, v, dmg) { R.eb.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dmg }); }
+function ring(z, n, off) { for (let i = 0; i < n; i++) acid(z.x, z.y, off + i * 6.283 / n, 140 + z.ph * 15, 12 * scale()); }
+function bossPattern(z, p) {
+  const ph = z.ph, ang = Math.atan2(R.y - z.y, R.x - z.x);
+  if (p === "slam") {
+    R.fx.push({ type: "warn", x: R.x, y: R.y, r: 90, t: 0, life: 1.1, dmg: 35 * scale() });
+    if (ph >= 2) for (let i = 0; i < 2; i++) R.fx.push({ type: "warn", x: R.x + rnd(-120, 120), y: R.y + rnd(-120, 120), r: 75, t: -.3, life: 1.1, dmg: 30 * scale() });
+  } else if (p === "barrage") { ring(z, 12 + ph * 4, rnd(0, 1)); if (ph >= 2) z.ring2 = .45; banner("산성 탄막"); }
+  else if (p === "summon") {
+    for (let i = 0; i < 4 + ph * 2; i++) spawnZ("runner", z.x + rnd(-50, 50), z.y + rnd(-20, 40));
+    if (ph >= 2) for (let i = 0; i < 2; i++) spawnZ("bloater", z.x + rnd(-50, 50), z.y + rnd(0, 40));
+    banner("좀비 소환");
+  } else if (p === "dash") {
+    const v = 480 + ph * 60, dur = Math.min(1.1, Math.hypot(R.x - z.x, R.y - z.y) / v + .25);
+    z.dash = { wind: .8 - ph * .1, t: dur, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, hit: false };
+    R.fx.push({ type: "line", x1: z.x, y1: z.y, x2: z.x + Math.cos(ang) * v * dur, y2: z.y + Math.sin(ang) * v * dur, w: z.r * 1.4, t: 0, life: z.dash.wind });
+  } else if (p === "quake") {
+    const d = Math.hypot(R.x - z.x, R.y - z.y), n = 6;
+    for (let i = 1; i <= n; i++) { const k = (d + 60) * i / n; R.fx.push({ type: "warn", x: z.x + Math.cos(ang) * k, y: z.y + Math.sin(ang) * k, r: 55, t: -i * .12, life: .9, dmg: 28 * scale() }); }
+    banner("지진 파동");
+  } else if (p === "spiral") { z.spiral = 2.8; banner("광폭 탄막"); }
+}
+function bossAI(z, dt) {
+  const hr = z.hp / z.max, ph = hr < .3 ? 3 : hr < .6 ? 2 : 1;
+  if (ph > z.ph) {
+    z.ph = ph; z.spd *= 1.25; z.dash = null; R.shake = 16; sfx("boom");
+    banner(ph === 2 ? "보스 분노!" : "보스 광폭화!");
+    R.fx.push({ type: "boom", x: z.x, y: z.y, r: 120, t: 0, life: .6, col: "#e0442e" });
+    ring(z, 24, 0); for (let i = 0; i < 6; i++) spawnZ("runner", z.x + rnd(-60, 60), z.y + rnd(-30, 50));
+  }
+  if (z.ring2 > 0 && (z.ring2 -= dt) <= 0) ring(z, 12 + ph * 4, .13);
+  if (z.spiral > 0) { z.spiral -= dt; z.spA += dt * 3.2; z.spCd -= dt; if (z.spCd <= 0) { z.spCd = .1; for (let k = 0; k < 3; k++) acid(z.x, z.y, z.spA + k * 2.094, 150, 10 * scale()); } }
+  if (z.dash) {
+    const ds = z.dash;
+    if (ds.wind > 0) { ds.wind -= dt; z.x += rnd(-1.5, 1.5); }
+    else {
+      ds.t -= dt; z.x += ds.vx * dt; z.y += ds.vy * dt;
+      if (R.ps.length < 600) R.ps.push({ x: z.x + rnd(-z.r, z.r), y: z.y + rnd(-z.r, z.r), vx: 0, vy: 0, life: .4, max: .4, col: "#8c3a2a", size: 6, smoke: true });
+      if (!ds.hit && Math.hypot(R.x - z.x, R.y - z.y) < z.r + 18 && R.inv <= 0) { ds.hit = true; R.hp -= 45 * scale() * R.st.taken; R.hitT = .3; R.shake = 14; sfx("hit"); }
+      for (const o of R.zs) if (o !== z && !o.T.heavy && Math.hypot(o.x - z.x, o.y - z.y) < z.r + o.r) { o.kx += ds.vx * .8; o.ky += ds.vy * .8; }
+      if (ds.t <= 0) { z.dash = null; z.x = clamp(z.x, 20, W - 20); z.y = clamp(z.y, 40, H - 20); R.fx.push({ type: "boom", x: z.x, y: z.y, r: 60, t: 0, life: .35, col: "#8c3a2a" }); }
+    }
+    return true;
+  }
+  z.patT -= dt * (ph === 1 ? 1 : ph === 2 ? 1.35 : 1.75);
+  if (z.patT <= 0) {
+    const pats = ph === 1 ? ["slam", "barrage", "summon", "dash"] : ph === 2 ? ["dash", "barrage", "quake", "slam", "summon"] : ["dash", "spiral", "quake", "barrage", "dash"];
+    let p; do p = pats[Math.random() * pats.length | 0]; while (p === z.last && Math.random() < .8);
+    z.last = p; z.patT = 2.6; bossPattern(z, p);
+  }
+  return false;
+}
 
 /* ---------- 보조 무기 발사 ---------- */
 function fireW(id, l, pd) {
@@ -1065,11 +1119,11 @@ function step(dt) {
     if (NEW_TYPE[wave]) { banner(`WAVE ${wave} · ${TYPE_NAME[NEW_TYPE[wave]]}`); toast(`${TYPE_NAME[NEW_TYPE[wave]]}: ${TYPE_TIP[NEW_TYPE[wave]]}`); }
     else if (wave < 10) banner("WAVE " + wave);
   }
-  if (R.t >= R.dur) { endRun(true); return; }
+  if (R.t >= R.dur && (!R.bossSpawned || R.bossKilled)) { endRun(true); return; }
   const wt = R.t - (R.wave - 1) * 18;
   if (wt >= 9 && !R.eliteDone[R.wave] && R.wave < 10) { R.eliteDone[R.wave] = 1; const z = spawnZ("elite"); if (R.wave === 5 || R.wave === 8) { z.r = 26; z.hp *= 3; z.max = z.hp; z.dps = 35 * scale(); banner("변이 돌격병 출현"); } }
   if (wt >= (R.wave === 1 ? 1.2 : 4) && !R.hordeDone[R.wave] && R.wave < 10) { R.hordeDone[R.wave] = 1; horde(); }
-  if (R.wave === 10 && !R.bossSpawned) { R.bossSpawned = true; spawnZ("boss"); banner("BOSS 출현"); }
+  if (R.wave === 10 && !R.bossSpawned) { R.bossSpawned = true; const bz = spawnZ("boss"); Object.assign(bz, { ph: 1, patT: 2.5, spiral: 0, spA: 0, spCd: 0, ring2: 0, last: "" }); banner("경고: 거대 변이체"); toast("보스는 체력 60%·30%에서 분노합니다. 바닥의 붉은 표시를 피하세요"); }
   R.spawnAcc += dt * (1.8 + R.wave * .95);
   while (R.spawnAcc >= 1) { R.spawnAcc--; if (R.zs.length < 280) spawnZ(pickType()); }
 
@@ -1089,6 +1143,7 @@ function step(dt) {
   // 좀비
   for (const z of R.zs) {
     if (z.dead) continue;
+    if (z.kind === "boss" && bossAI(z, dt)) { z.flash -= dt; z.wob += dt * 8; continue; }
     const dx = R.x - z.x, dy = R.y - z.y, d = Math.hypot(dx, dy) || 1, reach = z.r + 17;
     const spd = z.spd * (z.slowT > 0 ? 1 - Math.min(.7, st.slow) : 1); z.slowT -= dt;
     if (z.T.ranged && d < 210 && d > 70) {
@@ -1096,11 +1151,6 @@ function step(dt) {
     } else if (d > reach) { z.x += dx / d * spd * dt; z.y += dy / d * spd * dt; }
     else if (z.T.bomb) { killZ(z); continue; }
     else if (R.inv <= 0) { R.hp -= z.dps * dt * st.taken; R.hitT = .12; sfx("hit"); }
-    if (z.kind === "boss") {
-      z.cd -= dt; z.cd2 -= dt;
-      if (z.cd <= 0) { z.cd = 5; R.fx.push({ type: "warn", x: R.x, y: R.y, r: 90, t: 0, life: 1.1, dmg: 35 * scale() }); }
-      if (z.cd2 <= 0) { z.cd2 = 7; for (let i = 0; i < 6; i++) spawnZ("runner", z.x + rnd(-40, 40), z.y + rnd(-20, 30)); }
-    }
     z.wet -= dt; z.oil -= dt;
     for (const pl of R.pools) if ((z.x - pl.x) ** 2 + (z.y - pl.y) ** 2 < pl.r * pl.r) z.oil = 4;
     if (z.burn > 0) { z.burn -= dt; hurt(z, z.burnDps * dt, false, false, "fi"); if (Math.random() < dt * 8 && R.ps.length < 600) R.ps.push({ x: z.x + rnd(-6, 6), y: z.y + rnd(-6, 6), vx: rnd(-10, 10), vy: rnd(-40, -20), life: .4, max: .4, col: "#ff8a1f", size: 3, flame: true }); }
@@ -1259,7 +1309,8 @@ function draw() {
   ctx.globalAlpha = 1;
   for (const pl of R.pools) { const a = Math.min(1, (pl.life - pl.t) / 1.2); ctx.globalAlpha = .55 * a; ctx.fillStyle = "#14110a"; ctx.beginPath(); ctx.ellipse(pl.x, pl.y, pl.r, pl.r * .75, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .25 * a; ctx.strokeStyle = "#c08aff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(pl.x - 4, pl.y - 3, pl.r * .6, pl.r * .4, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   // 보스 경고 원
-  for (const f of R.fx) if (f.type === "warn") { const p = f.t / f.life; ctx.fillStyle = `rgba(224,68,46,${.12 + p * .2})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); ctx.strokeStyle = "#e0442e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * p, 0, 7); ctx.stroke(); }
+  for (const f of R.fx) if (f.type === "line") { const p = f.t / f.life; ctx.globalAlpha = .25 + p * .4; ctx.strokeStyle = "#e0442e"; ctx.lineWidth = f.w * 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke(); ctx.globalAlpha = .9; ctx.lineWidth = 2; ctx.setLineDash([10, 8]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+  for (const f of R.fx) if (f.type === "warn" && f.t >= 0) { const p = f.t / f.life; ctx.fillStyle = `rgba(224,68,46,${.12 + p * .2})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); ctx.strokeStyle = "#e0442e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * p, 0, 7); ctx.stroke(); }
   // 지뢰
   for (const m of R.mines) { ctx.fillStyle = "#2c3320"; ctx.strokeStyle = "#14170f"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = m.t >= m.arm && Math.floor(m.t * 4) % 2 ? "#ff5a3e" : "#5a2a1a"; ctx.beginPath(); ctx.arc(m.x, m.y, 2.2, 0, 7); ctx.fill(); }
   for (const o of R.orbs) { ctx.fillStyle = o.v >= 10 ? "#ffe066" : o.v > 1 ? "#9cecf7" : "#59d3e8"; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(.785); const s = o.v >= 10 ? 6 : o.v > 1 ? 4.5 : 3.5; ctx.fillRect(-s, -s, s * 2, s * 2); ctx.strokeStyle = "#0008"; ctx.lineWidth = 1; ctx.strokeRect(-s, -s, s * 2, s * 2); ctx.restore(); }
@@ -1277,6 +1328,7 @@ function draw() {
   for (const z of R.zs) {
     const a = Math.atan2(R.y - z.y, R.x - z.x), sp = SPR[z.spr];
     ctx.fillStyle = "#0006"; ctx.beginPath(); ctx.ellipse(z.x + 3, z.y + 4, z.r * 1.05, z.r * .9, 0, 0, 7); ctx.fill();
+    if (z.kind === "boss" && z.ph >= 2) { ctx.fillStyle = `rgba(224,68,46,${.18 + Math.sin(R.t * 10) * .08 + (z.ph - 2) * .12})`; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 1.7, 0, 7); ctx.fill(); }
     if (sp) {
       const size = z.r * (z.kind === "boss" ? 3.2 : 2.9);
       ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(a + Math.sin(z.wob) * .09);
@@ -1334,7 +1386,7 @@ function draw() {
     ctx.fillStyle = "#000a"; ctx.fillRect(-60, 22, 60, 3); ctx.fillStyle = "#f2a516"; ctx.fillRect(-60, 22, 60 * clamp(R.comboT / 1.6, 0, 1), 3);
     ctx.restore();
   }
-  if (boss) { ctx.fillStyle = "#000b"; ctx.fillRect(16, H - 30, W - 32, 12); ctx.fillStyle = "#e0442e"; ctx.fillRect(16, H - 30, (W - 32) * boss.hp / boss.max, 12); ctx.fillStyle = "#fff"; ctx.font = "700 11px 'Noto Sans KR', sans-serif"; ctx.textAlign = "left"; ctx.fillText("거대 변이체", 18, H - 34); }
+  if (boss) { const bw = W - 32; ctx.fillStyle = "#000b"; ctx.fillRect(16, H - 30, bw, 12); ctx.fillStyle = boss.ph >= 3 ? "#ff2a1a" : boss.ph === 2 ? "#ff6a3a" : "#e0442e"; ctx.fillRect(16, H - 30, bw * Math.max(0, boss.hp) / boss.max, 12); ctx.fillStyle = "#fff"; ctx.fillRect(16 + bw * .6 - 1, H - 32, 2, 16); ctx.fillRect(16 + bw * .3 - 1, H - 32, 2, 16); ctx.font = "700 11px 'Noto Sans KR', sans-serif"; ctx.textAlign = "left"; ctx.fillText("거대 변이체" + (boss.ph === 2 ? " · 분노" : boss.ph >= 3 ? " · 광폭화" : ""), 18, H - 34); }
   if (R.hitT > 0) { ctx.fillStyle = "rgba(224,68,46,.18)"; ctx.fillRect(0, 0, W, H); }
   if (R.joy && R.joy.cx != null) { ctx.strokeStyle = "#ffffff40"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(R.joy.ox, R.joy.oy, 45, 0, 7); ctx.stroke(); const dx = R.joy.cx - R.joy.ox, dy = R.joy.cy - R.joy.oy, d = Math.min(45, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); ctx.fillStyle = "#ffffff50"; ctx.beginPath(); ctx.arc(R.joy.ox + Math.cos(a) * d, R.joy.oy + Math.sin(a) * d, 18, 0, 7); ctx.fill(); }
 }
@@ -1358,7 +1410,7 @@ function synHtml() {
 }
 function hudRun() {
   $("#rwave").textContent = R.wave === 10 ? "WAVE 10/10 · BOSS" : `WAVE ${R.wave}/10`;
-  $("#rtime").textContent = mmss((R.dur - R.t) * 1000);
+  $("#rtime").textContent = R.bossSpawned && !R.bossKilled && R.t >= R.dur ? "보스전" : mmss((R.dur - R.t) * 1000);
   $("#rkill").textContent = "처치 " + R.kills;
   $("#rhp i").style.width = (R.hp / R.maxHp * 100) + "%";
   $("#rxp i").style.width = (R.xp / R.need * 100) + "%";
@@ -1461,7 +1513,7 @@ function endRun(win) {
   const give = mult => { sfx("coin"); S.fuel += fuel * mult; S.scrap += scrap * mult; save(); $("#run").hidden = true; R = null; renderAll(); toast(`연료 +${fmt(fuel * mult)} · 고철 +${scrap * mult}`); };
   const build = Object.entries(R.own).map(([id, l]) => `<b class="${MOD[id].type === "c" ? "cur" : ""}">${MOD[id].ic}${MOD[id].type === "c" ? "" : l}</b>`).join("");
   showModal({ title: win ? "작전 성공" : "작전 종료",
-    html: `<div class="sub">${win ? "3분 생존 · " : ""}WAVE ${wave}/10 · 처치 ${R.kills} · 최고 콤보 ${R.bestCombo}${R.bossKilled ? " · 보스 처치" : ""}</div>
+    html: `<div class="sub">${win ? "보스 격파 · " : ""}WAVE ${wave}/10 · 처치 ${R.kills} · 최고 콤보 ${R.bestCombo}${R.bossKilled ? " · 보스 처치" : ""}</div>
       ${build ? `<div class="build">${build}${synHtml()}</div>` : ""}
       <div class="rlist">${rw("fuel", fuel)}${rw("scrap", scrap)}</div>
       ${R.crateScrap ? `<div class="sub">상자·콤보 고철 ${R.crateScrap} 포함</div>` : ""}
